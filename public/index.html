@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Відео-чат</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <h1 data-i18n="title">Відео-чат</h1>
+            <div class="header-controls">
+                <button id="langToggle" class="lang-toggle" title="Змінити мову">🇺🇦</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Room Setup -->
+        <div id="roomSetup" class="room-setup">
+            <div class="setup-card">
+                <h2 data-i18n="welcomeTitle">Ласкаво просимо до відеочату</h2>
+                <p data-i18n="welcomeDesc">Введіть ID кімнати або створіть нову</p>
+
+                <div class="input-group">
+                    <input
+                        type="text"
+                        id="roomIdInput"
+                        data-i18n-placeholder="roomIdPlaceholder"
+                        placeholder="Введіть ID кімнати"
+                    >
+                    <button id="generateRoomBtn" class="btn-secondary" data-i18n="generateRoom">
+                        Генерувати ID
+                    </button>
+                </div>
+
+                <button id="joinRoomBtn" class="btn-primary" data-i18n="joinRoom">
+                    Приєднатися до кімнати
+                </button>
+
+                <div class="info-box">
+                    <p data-i18n="shareInfo">
+                        Поділіться ID кімнати з іншою людиною, щоб почати відеодзвінок
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Chat Interface -->
+        <div id="videoChatInterface" class="video-chat-interface hidden">
+            <!-- Room Info -->
+            <div class="room-info">
+                <span data-i18n="roomId">ID кімнати:</span>
+                <strong id="currentRoomId"></strong>
+                <button id="copyRoomIdBtn" class="btn-copy" data-i18n="copyRoomId">
+                    Копіювати
+                </button>
+                <button id="leaveRoomBtn" class="btn-danger-small" data-i18n="leaveRoom">
+                    Вийти
+                </button>
+            </div>
+
+            <!-- Videos Container -->
+            <div class="videos-container">
+                <!-- Local Video -->
+                <div class="video-wrapper">
+                    <video id="localVideo" autoplay muted playsinline></video>
+                    <div class="video-label" data-i18n="you">Ви</div>
+                </div>
+
+                <!-- Remote Videos -->
+                <div id="remoteVideos" class="remote-videos"></div>
+            </div>
+
+            <!-- Status Message -->
+            <div id="statusMessage" class="status-message hidden">
+                <span id="statusText"></span>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <button id="toggleAudioBtn" class="control-btn active" title="Мікрофон">
+                    <span class="icon">🎤</span>
+                    <span class="label" data-i18n="microphone">Мікрофон</span>
+                </button>
+
+                <button id="toggleVideoBtn" class="control-btn active" title="Камера">
+                    <span class="icon">📹</span>
+                    <span class="label" data-i18n="camera">Камера</span>
+                </button>
+
+                <button id="shareScreenBtn" class="control-btn" title="Поділитися екраном">
+                    <span class="icon">🖥️</span>
+                    <span class="label" data-i18n="shareScreen">Екран</span>
+                </button>
+
+                <button id="toggleChatBtn" class="control-btn" title="Чат">
+                    <span class="icon">💬</span>
+                    <span class="label" data-i18n="chat">Чат</span>
+                </button>
+            </div>
+
+            <!-- Chat Panel -->
+            <div id="chatPanel" class="chat-panel hidden">
+                <div class="chat-header">
+                    <h3 data-i18n="chatTitle">Чат</h3>
+                    <button id="closeChatBtn" class="close-btn">✕</button>
+                </div>
+                <div id="chatMessages" class="chat-messages"></div>
+                <div class="chat-input">
+                    <input
+                        type="text"
+                        id="chatMessageInput"
+                        data-i18n-placeholder="chatPlaceholder"
+                        placeholder="Введіть повідомлення..."
+                    >
+                    <button id="sendMessageBtn" data-i18n="send">Надіслати</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p data-i18n="footer">WebRTC відеочат з підтримкою української та російської мов</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
