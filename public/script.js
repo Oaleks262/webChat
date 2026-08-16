@@ -3,81 +3,89 @@ const translations = {
   uk: {
     title: "Відео-чат",
     welcomeTitle: "Ласкаво просимо до відеочату",
-    welcomeDesc: "Введіть ID кімнати або створіть нову",
+    welcomeDesc: "Введіть ID кімнати або створіть нову для спілкування",
     roomIdPlaceholder: "Введіть ID кімнати",
     generateRoom: "Генерувати ID",
     joinRoom: "Приєднатися до кімнати",
-    shareInfo: "Поділіться ID кімнати з іншою людиною, щоб почати відеодзвінок",
+    shareInfo: "Поділіться ID або прямим посиланням на кімнату з іншою людиною, щоб почати відеодзвінок",
     roomId: "ID кімнати:",
-    copyRoomId: "Копіювати",
+    copyRoomId: "ID",
+    copyLink: "Посилання",
     leaveRoom: "Вийти",
     you: "Ви",
     microphone: "Мікрофон",
     camera: "Камера",
     shareScreen: "Екран",
     chat: "Чат",
-    chatTitle: "Чат",
+    chatTitle: "Чат кімнати",
     chatPlaceholder: "Введіть повідомлення...",
+    chatEncryptedNotice: "🔒 Повідомлення надсилаються учасникам поточної кімнати",
     send: "Надіслати",
-    footer: "WebRTC відеочат з підтримкою української та російської мов",
+    footer: "WebRTC відеочат з підтримкою української та російської мов • Висока якість зв'язку",
     waitingForOthers: "Очікування інших учасників...",
     userJoined: "приєднався до дзвінка",
     userLeft: "покинув дзвінок",
-    roomIdCopied: "ID кімнати скопійовано!",
-    enterRoomId: "Будь ласка, введіть ID кімнати",
-    cameraError: "Помилка доступу до камери/мікрофона",
-    screenShareError: "Помилка при спробі поділитися екраном",
+    roomIdCopied: "ID кімнати скопійовано в буфер обміну!",
+    linkCopied: "Пряме посилання на кімнату скопійовано!",
+    enterRoomId: "Будь ласка, введіть або згенеруйте ID кімнати",
+    cameraError: "Помилка доступу до камери/мікрофона. Перевірте дозволи браузера.",
+    screenShareError: "Не вдалося отримати доступ до екрана",
     screenShareNotSupported: "Ваш браузер не підтримує спільний доступ до екрана",
-    connectionError: "Помилка з'єднання",
+    connectionError: "Помилка встановлення з'єднання",
     micMuted: "Мікрофон вимкнено",
     micUnmuted: "Мікрофон увімкнено",
-    cameraOff: "Камера вимкнена",
-    cameraOn: "Камера увімкнена",
-    screenSharing: "Спільний доступ до екрана активний",
-    screenSharingStopped: "Спільний доступ до екрана зупинено"
+    cameraOff: "Камеру вимкнено",
+    cameraOn: "Камеру увімкнено",
+    screenSharing: "Демонстрація екрана активна",
+    screenSharingStopped: "Демонстрацію екрана зупинено",
+    newMessage: "Нове повідомлення в чаті"
   },
   ru: {
     title: "Видео-чат",
     welcomeTitle: "Добро пожаловать в видеочат",
-    welcomeDesc: "Введите ID комнаты или создайте новую",
+    welcomeDesc: "Введите ID комнаты или создайте новую для общения",
     roomIdPlaceholder: "Введите ID комнаты",
     generateRoom: "Генерировать ID",
     joinRoom: "Присоединиться к комнате",
-    shareInfo: "Поделитесь ID комнаты с другим человеком, чтобы начать видеозвонок",
+    shareInfo: "Поделитесь ID или прямой ссылкой на комнату с другим человеком, чтобы начать видеозвонок",
     roomId: "ID комнаты:",
-    copyRoomId: "Копировать",
+    copyRoomId: "ID",
+    copyLink: "Ссылка",
     leaveRoom: "Выйти",
     you: "Вы",
     microphone: "Микрофон",
     camera: "Камера",
     shareScreen: "Экран",
     chat: "Чат",
-    chatTitle: "Чат",
+    chatTitle: "Чат комнаты",
     chatPlaceholder: "Введите сообщение...",
+    chatEncryptedNotice: "🔒 Сообщения отправляются участникам текущей комнаты",
     send: "Отправить",
-    footer: "WebRTC видеочат с поддержкой украинского и русского языков",
+    footer: "WebRTC видеочат с поддержкой украинского и русского языков • Высокое качество связи",
     waitingForOthers: "Ожидание других участников...",
     userJoined: "присоединился к звонку",
     userLeft: "покинул звонок",
-    roomIdCopied: "ID комнаты скопирован!",
-    enterRoomId: "Пожалуйста, введите ID комнаты",
-    cameraError: "Ошибка доступа к камере/микрофону",
-    screenShareError: "Ошибка при попытке поделиться экраном",
-    screenShareNotSupported: "Ваш браузер не поддерживает общий доступ к экрану",
-    connectionError: "Ошибка соединения",
+    roomIdCopied: "ID комнаты скопирован в буфер обмена!",
+    linkCopied: "Прямая ссылка на комнату скопирована!",
+    enterRoomId: "Пожалуйста, введите или сгенерируйте ID комнаты",
+    cameraError: "Ошибка доступа к камере/микрофону. Проверьте разрешения браузера.",
+    screenShareError: "Не удалось получить доступ к экрану",
+    screenShareNotSupported: "Ваш браузер не поддерживает демонстрацию экрана",
+    connectionError: "Ошибка установки соединения",
     micMuted: "Микрофон выключен",
     micUnmuted: "Микрофон включен",
     cameraOff: "Камера выключена",
     cameraOn: "Камера включена",
-    screenSharing: "Общий доступ к экрану активен",
-    screenSharingStopped: "Общий доступ к экрану остановлен"
+    screenSharing: "Демонстрация экрана активна",
+    screenSharingStopped: "Демонстрация экрана остановлена",
+    newMessage: "Новое сообщение в чате"
   }
 };
 
 // ==================== LANGUAGE MANAGEMENT ====================
 class LanguageManager {
   constructor() {
-    this.currentLang = localStorage.getItem('language') || 'uk';
+    this.currentLang = localStorage.getItem('webchat_language') || 'uk';
     this.init();
   }
 
@@ -88,10 +96,11 @@ class LanguageManager {
 
   setupLanguageToggle() {
     const langToggle = document.getElementById('langToggle');
+    if (!langToggle) return;
     langToggle.addEventListener('click', () => {
       this.currentLang = this.currentLang === 'uk' ? 'ru' : 'uk';
       this.updateLanguage(this.currentLang);
-      localStorage.setItem('language', this.currentLang);
+      localStorage.setItem('webchat_language', this.currentLang);
     });
   }
 
@@ -99,22 +108,26 @@ class LanguageManager {
     this.currentLang = lang;
     document.documentElement.lang = lang;
 
-    // Update flag
     const langToggle = document.getElementById('langToggle');
-    langToggle.textContent = lang === 'uk' ? '🇺🇦' : '🇷🇺';
+    if (langToggle) {
+      langToggle.textContent = lang === 'uk' ? '🇺🇦' : '🇷🇺';
+    }
 
-    // Update all elements with data-i18n
+    // Update text elements
     document.querySelectorAll('[data-i18n]').forEach(element => {
       const key = element.getAttribute('data-i18n');
-      if (translations[lang][key]) {
-        element.textContent = translations[lang][key];
+      if (translations[lang] && translations[lang][key]) {
+        // If element has nested icons or subelements, only update text nodes or inner content
+        if (element.classList.contains('btn-text') || element.children.length === 0) {
+          element.textContent = translations[lang][key];
+        }
       }
     });
 
     // Update placeholders
     document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
       const key = element.getAttribute('data-i18n-placeholder');
-      if (translations[lang][key]) {
+      if (translations[lang] && translations[lang][key]) {
         element.placeholder = translations[lang][key];
       }
     });
@@ -124,7 +137,7 @@ class LanguageManager {
   }
 
   t(key) {
-    return translations[this.currentLang][key] || key;
+    return (translations[this.currentLang] && translations[this.currentLang][key]) || key;
   }
 }
 
@@ -134,19 +147,25 @@ class VideoChat {
     this.socket = io();
     this.localStream = null;
     this.screenStream = null;
-    this.peers = new Map();
+    this.peers = new Map(); // userId -> RTCPeerConnection
+    this.iceCandidatesQueue = new Map(); // userId -> Array of RTCIceCandidateInit
     this.roomId = null;
     this.userId = this.generateUserId();
+
     this.isAudioEnabled = true;
     this.isVideoEnabled = true;
     this.isSharingScreen = false;
+    this.isChatOpen = false;
+    this.unreadMessagesCount = 0;
 
-    // ICE servers configuration
+    // Public STUN servers configuration
     this.iceServers = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' }
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' }
       ]
     };
 
@@ -154,136 +173,220 @@ class VideoChat {
   }
 
   init() {
+    this.checkUrlParams();
     this.setupEventListeners();
     this.setupSocketListeners();
   }
 
   generateUserId() {
-    return Math.random().toString(36).substring(2, 15);
+    return 'user_' + Math.random().toString(36).substring(2, 9);
   }
 
   generateRoomId() {
-    return Math.random().toString(36).substring(2, 10).toUpperCase();
+    return Math.random().toString(36).substring(2, 8).toUpperCase();
+  }
+
+  checkUrlParams() {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomParam = urlParams.get('room');
+      if (roomParam) {
+        const roomIdInput = document.getElementById('roomIdInput');
+        if (roomIdInput) {
+          roomIdInput.value = roomParam.trim().toUpperCase();
+        }
+      }
+    } catch (e) {
+      console.error('Error checking URL params:', e);
+    }
   }
 
   // ==================== UI SETUP ====================
   setupEventListeners() {
-    // Room setup
-    document.getElementById('generateRoomBtn').addEventListener('click', () => {
-      document.getElementById('roomIdInput').value = this.generateRoomId();
-    });
+    // Room Setup
+    const generateRoomBtn = document.getElementById('generateRoomBtn');
+    if (generateRoomBtn) {
+      generateRoomBtn.addEventListener('click', () => {
+        document.getElementById('roomIdInput').value = this.generateRoomId();
+      });
+    }
 
-    document.getElementById('joinRoomBtn').addEventListener('click', () => {
-      this.joinRoom();
-    });
+    const joinRoomBtn = document.getElementById('joinRoomBtn');
+    if (joinRoomBtn) {
+      joinRoomBtn.addEventListener('click', () => this.joinRoom());
+    }
 
-    // Room controls
-    document.getElementById('copyRoomIdBtn').addEventListener('click', () => {
-      this.copyRoomId();
-    });
+    const roomIdInput = document.getElementById('roomIdInput');
+    if (roomIdInput) {
+      roomIdInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          this.joinRoom();
+        }
+      });
+    }
 
-    document.getElementById('leaveRoomBtn').addEventListener('click', () => {
-      this.leaveRoom();
-    });
+    // Room Header Controls
+    const copyRoomIdBtn = document.getElementById('copyRoomIdBtn');
+    if (copyRoomIdBtn) {
+      copyRoomIdBtn.addEventListener('click', () => this.copyRoomId());
+    }
 
-    // Media controls
-    document.getElementById('toggleAudioBtn').addEventListener('click', () => {
-      this.toggleAudio();
-    });
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener('click', () => this.copyRoomLink());
+    }
 
-    document.getElementById('toggleVideoBtn').addEventListener('click', () => {
-      this.toggleVideo();
-    });
+    const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+    if (leaveRoomBtn) {
+      leaveRoomBtn.addEventListener('click', () => this.leaveRoom());
+    }
 
-    document.getElementById('shareScreenBtn').addEventListener('click', () => {
-      this.toggleScreenShare();
-    });
+    // Media Controls
+    const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+    if (toggleAudioBtn) {
+      toggleAudioBtn.addEventListener('click', () => this.toggleAudio());
+    }
 
-    // Chat controls
-    document.getElementById('toggleChatBtn').addEventListener('click', () => {
-      this.toggleChat();
-    });
+    const toggleVideoBtn = document.getElementById('toggleVideoBtn');
+    if (toggleVideoBtn) {
+      toggleVideoBtn.addEventListener('click', () => this.toggleVideo());
+    }
 
-    document.getElementById('closeChatBtn').addEventListener('click', () => {
-      this.toggleChat();
-    });
+    const shareScreenBtn = document.getElementById('shareScreenBtn');
+    if (shareScreenBtn) {
+      shareScreenBtn.addEventListener('click', () => this.toggleScreenShare());
+    }
 
-    document.getElementById('sendMessageBtn').addEventListener('click', () => {
-      this.sendChatMessage();
-    });
+    // Chat Controls
+    const toggleChatBtn = document.getElementById('toggleChatBtn');
+    if (toggleChatBtn) {
+      toggleChatBtn.addEventListener('click', () => this.toggleChat());
+    }
 
-    document.getElementById('chatMessageInput').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        this.sendChatMessage();
-      }
+    const closeChatBtn = document.getElementById('closeChatBtn');
+    if (closeChatBtn) {
+      closeChatBtn.addEventListener('click', () => this.toggleChat(false));
+    }
+
+    const sendMessageBtn = document.getElementById('sendMessageBtn');
+    if (sendMessageBtn) {
+      sendMessageBtn.addEventListener('click', () => this.sendChatMessage());
+    }
+
+    const chatMessageInput = document.getElementById('chatMessageInput');
+    if (chatMessageInput) {
+      chatMessageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          this.sendChatMessage();
+        }
+      });
+    }
+
+    // Handle window unload
+    window.addEventListener('beforeunload', () => {
+      this.leaveRoom(false);
     });
   }
 
   // ==================== SOCKET LISTENERS ====================
   setupSocketListeners() {
-    // User connected
-    this.socket.on('user-connected', (userId) => {
-      console.log('User connected:', userId);
-      this.showStatus(`${userId} ${languageManager.t('userJoined')}`);
-      this.createPeerConnection(userId, true);
-    });
+    // 1. Existing users in room (Received by newly joining user)
+    this.socket.on('existing-users', (data) => {
+      console.log('[Socket] Existing users in room:', data);
+      const userList = Array.isArray(data) ? data : (data.users || []);
+      const totalCount = data.totalUsers || (userList.length + 1);
 
-    // Existing users in room
-    this.socket.on('existing-users', (users) => {
-      console.log('Existing users:', users);
-      users.forEach(userId => {
-        if (userId !== this.userId) {
-          this.createPeerConnection(userId, true);
+      this.updateParticipantsCount(totalCount);
+
+      // The new user is the INITIATOR for all existing participants
+      userList.forEach(existingUserId => {
+        if (existingUserId !== this.userId) {
+          this.createPeerConnection(existingUserId, true);
         }
       });
     });
 
-    // User disconnected
-    this.socket.on('user-disconnected', (userId) => {
-      console.log('User disconnected:', userId);
-      this.showStatus(`${userId} ${languageManager.t('userLeft')}`);
-      this.removePeer(userId);
+    // 2. New user connected (Received by existing users in room)
+    this.socket.on('user-connected', (data) => {
+      const connectedUserId = typeof data === 'string' ? data : data.userId;
+      const totalCount = data.totalUsers || (this.peers.size + 2);
+
+      console.log('[Socket] User connected:', connectedUserId);
+      this.showToast(`${connectedUserId} ${languageManager.t('userJoined')}`);
+      this.updateParticipantsCount(totalCount);
+
+      // Existing users WAIT for the offer from the new user (initiator = false)
+      this.createPeerConnection(connectedUserId, false);
     });
 
-    // WebRTC signaling
+    // 3. User disconnected
+    this.socket.on('user-disconnected', (data) => {
+      const disconnectedUserId = typeof data === 'string' ? data : data.userId;
+      const totalCount = data.totalUsers || (this.peers.size);
+
+      console.log('[Socket] User disconnected:', disconnectedUserId);
+      this.showToast(`${disconnectedUserId} ${languageManager.t('userLeft')}`);
+      this.updateParticipantsCount(totalCount);
+      this.removePeer(disconnectedUserId);
+    });
+
+    // 4. WebRTC Signaling - Offer
     this.socket.on('offer', async (data) => {
-      console.log('Received offer from:', data.from);
+      console.log('[Signaling] Received offer from:', data.from);
       await this.handleOffer(data.from, data.offer);
     });
 
+    // 5. WebRTC Signaling - Answer
     this.socket.on('answer', async (data) => {
-      console.log('Received answer from:', data.from);
+      console.log('[Signaling] Received answer from:', data.from);
       await this.handleAnswer(data.from, data.answer);
     });
 
+    // 6. WebRTC Signaling - ICE Candidate
     this.socket.on('ice-candidate', async (data) => {
-      console.log('Received ICE candidate from:', data.from);
+      console.log('[Signaling] Received ICE candidate from:', data.from);
       await this.handleIceCandidate(data.from, data.candidate);
+    });
+
+    // 7. Chat Message
+    this.socket.on('chat-message', (data) => {
+      this.receiveChatMessage(data);
+    });
+
+    // 8. Remote User State Change (Mic / Cam toggle)
+    this.socket.on('user-state-change', (data) => {
+      this.handleRemoteUserStateChange(data);
     });
   }
 
   // ==================== ROOM MANAGEMENT ====================
   async joinRoom() {
-    const roomIdInput = document.getElementById('roomIdInput').value.trim();
+    const roomIdInput = document.getElementById('roomIdInput');
+    const roomIdValue = roomIdInput ? roomIdInput.value.trim().toUpperCase() : '';
 
-    if (!roomIdInput) {
-      alert(languageManager.t('enterRoomId'));
+    if (!roomIdValue) {
+      this.showToast(languageManager.t('enterRoomId'));
       return;
     }
 
-    this.roomId = roomIdInput;
+    this.roomId = roomIdValue;
 
     try {
-      // Get local media
+      // 1. Start local camera / mic
       await this.startLocalStream();
 
-      // Join room via socket
+      // 2. Join room via socket
       this.socket.emit('join-room', this.roomId, this.userId);
 
-      // Update UI
+      // 3. Update UI
       this.showVideoChatInterface();
       document.getElementById('currentRoomId').textContent = this.roomId;
-      this.showStatus(languageManager.t('waitingForOthers'));
+      this.updateParticipantsCount(1);
+      this.showToast(languageManager.t('waitingForOthers'));
+
+      // Update URL query parameter without reloading
+      const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}?room=${this.roomId}`;
+      window.history.pushState({ path: newUrl }, '', newUrl);
 
     } catch (error) {
       console.error('Error joining room:', error);
@@ -291,47 +394,95 @@ class VideoChat {
     }
   }
 
-  leaveRoom() {
-    // Stop all streams
+  leaveRoom(updateUI = true) {
+    // 1. Stop all tracks in local streams
     if (this.localStream) {
       this.localStream.getTracks().forEach(track => track.stop());
+      this.localStream = null;
     }
 
     if (this.screenStream) {
       this.screenStream.getTracks().forEach(track => track.stop());
+      this.screenStream = null;
     }
 
-    // Close all peer connections
+    // 2. Close and clean all peer connections
     this.peers.forEach(peer => peer.close());
     this.peers.clear();
+    this.iceCandidatesQueue.clear();
 
-    // Leave room via socket
+    // 3. Notify server
     this.socket.emit('leave-room');
 
-    // Reset state
+    // 4. Reset state
     this.roomId = null;
     this.isAudioEnabled = true;
     this.isVideoEnabled = true;
     this.isSharingScreen = false;
+    this.unreadMessagesCount = 0;
 
-    // Update UI
-    this.showRoomSetup();
-    document.getElementById('roomIdInput').value = '';
-    document.getElementById('remoteVideos').innerHTML = '';
+    // 5. Update UI
+    if (updateUI) {
+      this.showRoomSetup();
+      const localVideo = document.getElementById('localVideo');
+      if (localVideo) localVideo.srcObject = null;
+      document.getElementById('remoteVideos').innerHTML = '';
+      this.updateChatBadge();
+
+      // Clear query params in URL
+      const cleanUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}`;
+      window.history.pushState({ path: cleanUrl }, '', cleanUrl);
+    }
   }
 
   copyRoomId() {
-    navigator.clipboard.writeText(this.roomId);
-    this.showStatus(languageManager.t('roomIdCopied'));
+    if (!this.roomId) return;
+    navigator.clipboard.writeText(this.roomId).then(() => {
+      this.showToast(languageManager.t('roomIdCopied'));
+    }).catch(() => {
+      this.fallbackCopyText(this.roomId);
+    });
   }
 
-  // ==================== MEDIA STREAM ====================
+  copyRoomLink() {
+    if (!this.roomId) return;
+    const directLink = `${window.location.protocol}//${window.location.host}${window.location.pathname}?room=${this.roomId}`;
+    navigator.clipboard.writeText(directLink).then(() => {
+      this.showToast(languageManager.t('linkCopied'));
+    }).catch(() => {
+      this.fallbackCopyText(directLink);
+    });
+  }
+
+  fallbackCopyText(text) {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    document.body.appendChild(textArea);
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      this.showToast(languageManager.t('roomIdCopied'));
+    } catch (err) {
+      console.error('Fallback copy failed', err);
+    }
+    document.body.removeChild(textArea);
+  }
+
+  updateParticipantsCount(count) {
+    const countElement = document.getElementById('participantsCount');
+    if (countElement) {
+      countElement.textContent = Math.max(1, count);
+    }
+  }
+
+  // ==================== MEDIA STREAM HANDLING ====================
   async startLocalStream() {
     try {
       this.localStream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 1280 },
-          height: { ideal: 720 }
+          height: { ideal: 720 },
+          facingMode: 'user'
         },
         audio: {
           echoCancellation: true,
@@ -341,11 +492,24 @@ class VideoChat {
       });
 
       const localVideo = document.getElementById('localVideo');
-      localVideo.srcObject = this.localStream;
-
+      if (localVideo) {
+        localVideo.srcObject = this.localStream;
+      }
     } catch (error) {
-      console.error('Error accessing media devices:', error);
-      throw error;
+      console.warn('Full getUserMedia failed, trying audio only fallback:', error);
+      try {
+        // Fallback to audio only if video camera is unavailable
+        this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        this.isVideoEnabled = false;
+        const videoBtn = document.getElementById('toggleVideoBtn');
+        if (videoBtn) {
+          videoBtn.classList.remove('active');
+          videoBtn.classList.add('off');
+        }
+      } catch (audioError) {
+        console.error('Microphone and camera access failed completely:', audioError);
+        throw audioError;
+      }
     }
   }
 
@@ -358,9 +522,21 @@ class VideoChat {
     });
 
     const btn = document.getElementById('toggleAudioBtn');
-    btn.classList.toggle('active', this.isAudioEnabled);
+    const localIndicator = document.getElementById('localAudioStatus');
 
-    this.showStatus(this.isAudioEnabled ?
+    if (btn) {
+      btn.classList.toggle('active', this.isAudioEnabled);
+      btn.classList.toggle('off', !this.isAudioEnabled);
+    }
+
+    if (localIndicator) {
+      localIndicator.classList.toggle('muted', !this.isAudioEnabled);
+      localIndicator.textContent = this.isAudioEnabled ? '🎤' : '🔇';
+    }
+
+    this.socket.emit('user-state-change', { audio: this.isAudioEnabled });
+
+    this.showToast(this.isAudioEnabled ?
       languageManager.t('micUnmuted') :
       languageManager.t('micMuted')
     );
@@ -375,9 +551,14 @@ class VideoChat {
     });
 
     const btn = document.getElementById('toggleVideoBtn');
-    btn.classList.toggle('active', this.isVideoEnabled);
+    if (btn) {
+      btn.classList.toggle('active', this.isVideoEnabled);
+      btn.classList.toggle('off', !this.isVideoEnabled);
+    }
 
-    this.showStatus(this.isVideoEnabled ?
+    this.socket.emit('user-state-change', { video: this.isVideoEnabled });
+
+    this.showToast(this.isVideoEnabled ?
       languageManager.t('cameraOn') :
       languageManager.t('cameraOff')
     );
@@ -386,7 +567,7 @@ class VideoChat {
   async toggleScreenShare() {
     if (!this.isSharingScreen) {
       try {
-        if (!navigator.mediaDevices.getDisplayMedia) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
           alert(languageManager.t('screenShareNotSupported'));
           return;
         }
@@ -398,30 +579,36 @@ class VideoChat {
 
         const screenTrack = this.screenStream.getVideoTracks()[0];
 
-        // Replace video track in all peer connections
+        // Replace video track in all active RTCPeerConnections
         this.peers.forEach(peer => {
-          const sender = peer.getSenders().find(s => s.track.kind === 'video');
+          const sender = peer.getSenders().find(s => s.track && s.track.kind === 'video');
           if (sender) {
             sender.replaceTrack(screenTrack);
           }
         });
 
-        // Update local video
+        // Update local video element
         const localVideo = document.getElementById('localVideo');
-        localVideo.srcObject = this.screenStream;
+        if (localVideo) {
+          localVideo.srcObject = this.screenStream;
+          localVideo.style.transform = 'none'; // Unmirror screen share
+        }
 
-        // Handle screen share stop
+        // Handle native "Stop sharing" browser banner
         screenTrack.onended = () => {
           this.stopScreenShare();
         };
 
         this.isSharingScreen = true;
-        document.getElementById('shareScreenBtn').classList.add('active');
-        this.showStatus(languageManager.t('screenSharing'));
+        const shareBtn = document.getElementById('shareScreenBtn');
+        if (shareBtn) shareBtn.classList.add('active');
+        this.showToast(languageManager.t('screenSharing'));
 
       } catch (error) {
-        console.error('Error sharing screen:', error);
-        alert(languageManager.t('screenShareError'));
+        console.error('Error starting screen share:', error);
+        if (error.name !== 'NotAllowedError') {
+          alert(languageManager.t('screenShareError'));
+        }
       }
     } else {
       this.stopScreenShare();
@@ -431,80 +618,106 @@ class VideoChat {
   stopScreenShare() {
     if (!this.screenStream) return;
 
-    // Stop screen stream
+    // Stop screen stream tracks
     this.screenStream.getTracks().forEach(track => track.stop());
+    this.screenStream = null;
 
-    // Restore camera stream
-    const videoTrack = this.localStream.getVideoTracks()[0];
-    this.peers.forEach(peer => {
-      const sender = peer.getSenders().find(s => s.track.kind === 'video');
-      if (sender) {
-        sender.replaceTrack(videoTrack);
+    // Restore camera video track to peers
+    if (this.localStream) {
+      const videoTrack = this.localStream.getVideoTracks()[0];
+      if (videoTrack) {
+        this.peers.forEach(peer => {
+          const sender = peer.getSenders().find(s => s.track && s.track.kind === 'video');
+          if (sender) {
+            sender.replaceTrack(videoTrack);
+          }
+        });
       }
-    });
 
-    // Update local video
-    const localVideo = document.getElementById('localVideo');
-    localVideo.srcObject = this.localStream;
+      // Restore local video preview
+      const localVideo = document.getElementById('localVideo');
+      if (localVideo) {
+        localVideo.srcObject = this.localStream;
+        localVideo.style.transform = 'scaleX(-1)'; // Re-mirror own camera
+      }
+    }
 
     this.isSharingScreen = false;
-    this.screenStream = null;
-    document.getElementById('shareScreenBtn').classList.remove('active');
-    this.showStatus(languageManager.t('screenSharingStopped'));
+    const shareBtn = document.getElementById('shareScreenBtn');
+    if (shareBtn) shareBtn.classList.remove('active');
+    this.showToast(languageManager.t('screenSharingStopped'));
   }
 
-  // ==================== WEBRTC PEER CONNECTION ====================
-  async createPeerConnection(userId, shouldCreateOffer) {
+  // ==================== WEBRTC PEER CONNECTION & SIGNALING ====================
+  async createPeerConnection(targetUserId, isInitiator) {
     try {
+      // If a connection already exists, return it
+      if (this.peers.has(targetUserId)) {
+        return this.peers.get(targetUserId);
+      }
+
+      console.log(`[WebRTC] Creating PeerConnection with ${targetUserId}, Initiator: ${isInitiator}`);
       const peerConnection = new RTCPeerConnection(this.iceServers);
+      this.peers.set(targetUserId, peerConnection);
+      this.iceCandidatesQueue.set(targetUserId, []);
 
-      // Add local stream tracks
-      this.localStream.getTracks().forEach(track => {
-        peerConnection.addTrack(track, this.localStream);
-      });
+      // 1. Add tracks from active stream (screen stream if sharing, otherwise local camera/mic stream)
+      if (this.localStream) {
+        this.localStream.getAudioTracks().forEach(track => {
+          peerConnection.addTrack(track, this.localStream);
+        });
 
-      // Handle incoming stream
+        const activeVideoTrack = (this.isSharingScreen && this.screenStream)
+          ? this.screenStream.getVideoTracks()[0]
+          : this.localStream.getVideoTracks()[0];
+
+        if (activeVideoTrack) {
+          peerConnection.addTrack(activeVideoTrack, this.localStream);
+        }
+      }
+
+      // 2. Handle remote incoming stream
       peerConnection.ontrack = (event) => {
-        console.log('Received remote track:', event.streams[0]);
-        this.addRemoteVideo(userId, event.streams[0]);
+        console.log(`[WebRTC] Received remote stream from ${targetUserId}`);
+        if (event.streams && event.streams[0]) {
+          this.addRemoteVideo(targetUserId, event.streams[0]);
+        }
       };
 
-      // Handle ICE candidates
+      // 3. ICE candidate generation
       peerConnection.onicecandidate = (event) => {
         if (event.candidate) {
           this.socket.emit('ice-candidate', {
             from: this.userId,
-            to: userId,
+            to: targetUserId,
             candidate: event.candidate
           });
         }
       };
 
-      // Handle connection state changes
+      // 4. Connection state monitoring
       peerConnection.onconnectionstatechange = () => {
-        console.log(`Connection state with ${userId}:`, peerConnection.connectionState);
-
-        if (peerConnection.connectionState === 'failed') {
-          this.showStatus(languageManager.t('connectionError'));
+        console.log(`[WebRTC] Connection state with ${targetUserId}: ${peerConnection.connectionState}`);
+        if (peerConnection.connectionState === 'failed' || peerConnection.connectionState === 'disconnected') {
+          this.showToast(`${targetUserId}: ${languageManager.t('connectionError')}`);
         }
       };
 
-      this.peers.set(userId, peerConnection);
-
-      // Create and send offer if initiator
-      if (shouldCreateOffer) {
+      // 5. If initiator, create and send Offer
+      if (isInitiator) {
         const offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
 
         this.socket.emit('offer', {
           from: this.userId,
-          to: userId,
+          to: targetUserId,
           offer: offer
         });
       }
 
+      return peerConnection;
     } catch (error) {
-      console.error('Error creating peer connection:', error);
+      console.error(`[WebRTC] Error creating peer connection with ${targetUserId}:`, error);
     }
   }
 
@@ -513,12 +726,16 @@ class VideoChat {
       let peerConnection = this.peers.get(fromUserId);
 
       if (!peerConnection) {
-        await this.createPeerConnection(fromUserId, false);
-        peerConnection = this.peers.get(fromUserId);
+        peerConnection = await this.createPeerConnection(fromUserId, false);
       }
 
+      // Set Remote Description
       await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
 
+      // Process any queued ICE candidates that arrived before offer was set
+      await this.flushIceCandidates(fromUserId);
+
+      // Create and send Answer
       const answer = await peerConnection.createAnswer();
       await peerConnection.setLocalDescription(answer);
 
@@ -529,7 +746,7 @@ class VideoChat {
       });
 
     } catch (error) {
-      console.error('Error handling offer:', error);
+      console.error(`[WebRTC] Error handling offer from ${fromUserId}:`, error);
     }
   }
 
@@ -538,20 +755,45 @@ class VideoChat {
       const peerConnection = this.peers.get(fromUserId);
       if (peerConnection) {
         await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+        // Process queued ICE candidates
+        await this.flushIceCandidates(fromUserId);
       }
     } catch (error) {
-      console.error('Error handling answer:', error);
+      console.error(`[WebRTC] Error handling answer from ${fromUserId}:`, error);
     }
   }
 
   async handleIceCandidate(fromUserId, candidate) {
     try {
       const peerConnection = this.peers.get(fromUserId);
-      if (peerConnection) {
+
+      if (peerConnection && peerConnection.remoteDescription && peerConnection.remoteDescription.type) {
         await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+      } else {
+        // Queue candidate until setRemoteDescription is complete
+        if (!this.iceCandidatesQueue.has(fromUserId)) {
+          this.iceCandidatesQueue.set(fromUserId, []);
+        }
+        this.iceCandidatesQueue.get(fromUserId).push(candidate);
       }
     } catch (error) {
-      console.error('Error handling ICE candidate:', error);
+      console.error(`[WebRTC] Error adding ICE candidate from ${fromUserId}:`, error);
+    }
+  }
+
+  async flushIceCandidates(userId) {
+    const queue = this.iceCandidatesQueue.get(userId) || [];
+    const peerConnection = this.peers.get(userId);
+
+    if (peerConnection && queue.length > 0) {
+      for (const candidate of queue) {
+        try {
+          await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (e) {
+          console.error('[WebRTC] Error adding queued ICE candidate:', e);
+        }
+      }
+      this.iceCandidatesQueue.set(userId, []);
     }
   }
 
@@ -561,16 +803,27 @@ class VideoChat {
       peerConnection.close();
       this.peers.delete(userId);
     }
-
+    this.iceCandidatesQueue.delete(userId);
     this.removeRemoteVideo(userId);
   }
 
-  // ==================== VIDEO UI ====================
+  handleRemoteUserStateChange(data) {
+    const remoteWrapper = document.getElementById(`video-${data.userId}`);
+    if (remoteWrapper) {
+      const indicator = remoteWrapper.querySelector('.status-indicator');
+      if (indicator && data.audio !== undefined) {
+        indicator.classList.toggle('muted', !data.audio);
+        indicator.textContent = data.audio ? '🎤' : '🔇';
+      }
+    }
+  }
+
+  // ==================== VIDEO DOM MANAGEMENT ====================
   addRemoteVideo(userId, stream) {
-    // Remove existing video if any
     this.removeRemoteVideo(userId);
 
     const remoteVideos = document.getElementById('remoteVideos');
+    if (!remoteVideos) return;
 
     const videoWrapper = document.createElement('div');
     videoWrapper.className = 'video-wrapper';
@@ -581,16 +834,27 @@ class VideoChat {
     video.playsInline = true;
     video.srcObject = stream;
 
+    const overlay = document.createElement('div');
+    overlay.className = 'video-overlay';
+
     const label = document.createElement('div');
     label.className = 'video-label';
-    label.textContent = userId;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'user-name';
+    nameSpan.textContent = userId;
+
+    const audioIndicator = document.createElement('span');
+    audioIndicator.className = 'status-indicator active';
+    audioIndicator.textContent = '🎤';
+
+    label.appendChild(nameSpan);
+    label.appendChild(audioIndicator);
+    overlay.appendChild(label);
 
     videoWrapper.appendChild(video);
-    videoWrapper.appendChild(label);
+    videoWrapper.appendChild(overlay);
     remoteVideos.appendChild(videoWrapper);
-
-    // Hide waiting message
-    this.hideStatus();
   }
 
   removeRemoteVideo(userId) {
@@ -598,51 +862,123 @@ class VideoChat {
     if (videoWrapper) {
       videoWrapper.remove();
     }
-
-    // Show waiting message if no remote videos
-    if (document.getElementById('remoteVideos').children.length === 0) {
-      this.showStatus(languageManager.t('waitingForOthers'));
-    }
   }
 
-  // ==================== CHAT ====================
-  toggleChat() {
+  // ==================== REAL-TIME TEXT CHAT ====================
+  toggleChat(forceState) {
     const chatPanel = document.getElementById('chatPanel');
-    chatPanel.classList.toggle('hidden');
+    const chatBtn = document.getElementById('toggleChatBtn');
+    if (!chatPanel) return;
 
-    const btn = document.getElementById('toggleChatBtn');
-    btn.classList.toggle('active');
+    if (forceState !== undefined) {
+      this.isChatOpen = forceState;
+    } else {
+      this.isChatOpen = !this.isChatOpen;
+    }
+
+    chatPanel.classList.toggle('hidden', !this.isChatOpen);
+    if (chatBtn) {
+      chatBtn.classList.toggle('active', this.isChatOpen);
+    }
+
+    if (this.isChatOpen) {
+      this.unreadMessagesCount = 0;
+      this.updateChatBadge();
+      const input = document.getElementById('chatMessageInput');
+      if (input) input.focus();
+    }
   }
 
   sendChatMessage() {
     const input = document.getElementById('chatMessageInput');
-    const message = input.value.trim();
+    if (!input) return;
 
+    const message = input.value.trim();
     if (!message) return;
 
-    // Add to chat UI
-    this.addChatMessage(message, true);
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    // TODO: Send via data channel when implemented
-    // For now, just clear input
+    // 1. Emit to server for broadcasting to room members
+    this.socket.emit('chat-message', {
+      from: this.userId,
+      message: message
+    });
+
+    // 2. Render locally in sender UI
+    this.renderChatMessage({
+      from: languageManager.t('you'),
+      message: message,
+      time: time,
+      isOwn: true
+    });
+
     input.value = '';
   }
 
-  addChatMessage(message, isOwn) {
+  receiveChatMessage(data) {
+    this.renderChatMessage({
+      from: data.from,
+      message: data.message,
+      time: data.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      isOwn: false
+    });
+
+    if (!this.isChatOpen) {
+      this.unreadMessagesCount++;
+      this.updateChatBadge();
+      this.showToast(`${data.from}: ${data.message.slice(0, 35)}...`);
+    }
+  }
+
+  renderChatMessage({ from, message, time, isOwn }) {
     const chatMessages = document.getElementById('chatMessages');
+    if (!chatMessages) return;
 
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `chat-message ${isOwn ? 'own' : 'other'}`;
-    messageDiv.textContent = message;
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${isOwn ? 'own' : 'other'}`;
 
-    chatMessages.appendChild(messageDiv);
+    const header = document.createElement('div');
+    header.className = 'chat-bubble-header';
+
+    const sender = document.createElement('span');
+    sender.className = 'chat-sender';
+    sender.textContent = from;
+
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'chat-time';
+    timeSpan.textContent = time;
+
+    header.appendChild(sender);
+    header.appendChild(timeSpan);
+
+    const messageText = document.createElement('div');
+    messageText.className = 'chat-message-text';
+    messageText.textContent = message; // Safe text node insertion to prevent XSS
+
+    bubble.appendChild(header);
+    bubble.appendChild(messageText);
+
+    chatMessages.appendChild(bubble);
     chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  updateChatBadge() {
+    const badge = document.getElementById('chatBadge');
+    if (!badge) return;
+
+    if (this.unreadMessagesCount > 0) {
+      badge.textContent = this.unreadMessagesCount > 9 ? '9+' : this.unreadMessagesCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
   }
 
   // ==================== UI HELPERS ====================
   showRoomSetup() {
     document.getElementById('roomSetup').classList.remove('hidden');
     document.getElementById('videoChatInterface').classList.add('hidden');
+    document.getElementById('chatPanel').classList.add('hidden');
   }
 
   showVideoChatInterface() {
@@ -650,22 +986,19 @@ class VideoChat {
     document.getElementById('videoChatInterface').classList.remove('hidden');
   }
 
-  showStatus(message) {
-    const statusMessage = document.getElementById('statusMessage');
-    const statusText = document.getElementById('statusText');
+  showToast(message) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
 
-    statusText.textContent = message;
-    statusMessage.classList.remove('hidden');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
 
-    // Auto-hide after 3 seconds
+    container.appendChild(toast);
+
     setTimeout(() => {
-      this.hideStatus();
+      toast.remove();
     }, 3000);
-  }
-
-  hideStatus() {
-    const statusMessage = document.getElementById('statusMessage');
-    statusMessage.classList.add('hidden');
   }
 }
 
