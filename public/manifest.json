@@ -1,0 +1,17 @@
+{
+  "name": "Discord Web & Desktop",
+  "short_name": "Discord",
+  "description": "Ультрашвидкий Discord-клон з низькою затримкою та голосовими кімнатами",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e1f22",
+  "theme_color": "#5865f2",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%235865f2'/><path d='M30 40c0-5 5-10 12-10 4 0 7 2 8 2s4-2 8-2c7 0 12 5 12 10 0 15-10 25-20 25S30 55 30 40zm12 5a3 3 0 100-6 3 3 0 000 6zm16 0a3 3 0 100-6 3 3 0 000 6z' fill='white'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

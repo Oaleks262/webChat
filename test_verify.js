@@ -9,152 +9,150 @@ async function testHttpEndpoint() {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
-        if (res.statusCode === 200 && data.includes('<!DOCTYPE html>') && data.includes('Відео-чат')) {
-          console.log('✅ [HTTP Test] Server correctly serves index.html (200 OK)');
+        if (res.statusCode === 200 && data.includes('<!DOCTYPE html>') && data.includes('Discord')) {
+          console.log('✅ [HTTP Test] Discord Web App served successfully (200 OK)');
           resolve(true);
         } else {
-          reject(new Error(`HTTP test failed. Status: ${res.statusCode}`));
+          reject(new Error(`HTTP test failed with status: ${res.statusCode}`));
         }
       });
     }).on('error', reject);
   });
 }
 
-async function testSocketAndWebRtcSignaling() {
-  console.log('🔄 [Socket Test] Starting multi-client Socket.IO and WebRTC signaling test...');
+async function testDiscordSocketAndVoice() {
+  console.log('🔄 [Discord Integration Test] Starting multi-user test...');
 
   return new Promise((resolve, reject) => {
-    const roomId = 'TEST_ROOM_' + Math.floor(Math.random() * 1000);
-    const userA = 'user_Alice_123';
-    const userB = 'user_Bob_456';
-
     const socketA = io(SERVER_URL, { forceNew: true });
     const socketB = io(SERVER_URL, { forceNew: true });
 
-    let testsPassed = {
-      connectedA: false,
-      connectedB: false,
-      userBJoinedNotifiedA: false,
-      offerReceivedByA: false,
-      answerReceivedByB: false,
-      iceReceivedByB: false,
-      chatReceivedByB: false,
-      userBLeftNotifiedA: false
+    let tests = {
+      clientAInit: false,
+      clientBInit: false,
+      messageDeliveredToB: false,
+      voiceUserJoinedNotifiedA: false,
+      voiceOfferReceivedA: false,
+      voiceAnswerReceivedB: false,
+      speakingStateReceivedB: false
     };
 
     socketA.on('connect', () => {
-      console.log('✅ [Client A] Connected to socket server');
-      testsPassed.connectedA = true;
-      socketA.emit('join-room', roomId, userA);
+      console.log('✅ [Client A] Connected to Discord server');
+      socketA.emit('user-init', {
+        userId: 'user_Alice',
+        username: 'Alice',
+        avatarColor: '#5865f2'
+      });
     });
 
-    socketA.on('existing-users', (data) => {
-      console.log('✅ [Client A] Received existing-users event:', data);
-      // Now connect client B
+    socketA.on('init-state', (data) => {
+      console.log('✅ [Client A] Received init-state with servers:', data.servers.length);
+      tests.clientAInit = true;
+
+      // Connect Client B
       socketB.connect();
     });
 
     socketB.on('connect', () => {
-      console.log('✅ [Client B] Connected to socket server');
-      testsPassed.connectedB = true;
-      socketB.emit('join-room', roomId, userB);
-    });
-
-    // Client A should be notified that B joined
-    socketA.on('user-connected', (data) => {
-      console.log('✅ [Client A] Received user-connected event for user:', data.userId);
-      if (data.userId === userB) {
-        testsPassed.userBJoinedNotifiedA = true;
-      }
-    });
-
-    // Client B receives existing-users (with userA)
-    socketB.on('existing-users', (data) => {
-      console.log('✅ [Client B] Received existing users list:', data);
-      
-      // Client B (new user / initiator) sends Offer to User A
-      console.log('🔄 [Client B] Emitting WebRTC Offer to Client A...');
-      socketB.emit('offer', {
-        from: userB,
-        to: userA,
-        offer: { type: 'offer', sdp: 'dummy-offer-sdp-data' }
+      console.log('✅ [Client B] Connected to Discord server');
+      socketB.emit('user-init', {
+        userId: 'user_Bob',
+        username: 'Bob',
+        avatarColor: '#57f287'
       });
     });
 
-    // Client A receives offer from B
-    socketA.on('offer', (data) => {
-      console.log('✅ [Client A] Successfully received WebRTC Offer from:', data.from);
-      if (data.from === userB) {
-        testsPassed.offerReceivedByA = true;
+    socketB.on('init-state', () => {
+      tests.clientBInit = true;
+      console.log('✅ [Client B] Received init-state');
 
-        // Client A sends Answer back to B
-        console.log('🔄 [Client A] Emitting WebRTC Answer to Client B...');
-        socketA.emit('answer', {
-          from: userA,
-          to: userB,
-          answer: { type: 'answer', sdp: 'dummy-answer-sdp-data' }
+      // Test 1: Send Text Message in #chan_general
+      console.log('🔄 [Client A] Sending text message in #chan_general...');
+      socketA.emit('send-message', {
+        channelId: 'chan_general',
+        content: 'Привіт усім у Discord!'
+      });
+    });
+
+    // Client B receives message
+    socketB.on('new-message', (data) => {
+      console.log('✅ [Client B] Received text message:', data.message.content);
+      if (data.channelId === 'chan_general' && data.message.content === 'Привіт усім у Discord!') {
+        tests.messageDeliveredToB = true;
+
+        // Test 2: Voice Channel Join
+        console.log('🔄 [Client A] Joining voice channel voice_general...');
+        socketA.emit('join-voice-channel', { voiceChannelId: 'voice_general' });
+
+        setTimeout(() => {
+          console.log('🔄 [Client B] Joining voice channel voice_general...');
+          socketB.emit('join-voice-channel', { voiceChannelId: 'voice_general' });
+        }, 200);
+      }
+    });
+
+    // Client A notified that B joined voice
+    socketA.on('voice-user-joined', (data) => {
+      console.log('✅ [Client A] Received voice-user-joined for:', data.username);
+      if (data.userId === 'user_Bob') {
+        tests.voiceUserJoinedNotifiedA = true;
+      }
+    });
+
+    // Client B receives existing voice users
+    socketB.on('voice-existing-users', (data) => {
+      console.log('✅ [Client B] Received existing voice users list:', data.users);
+      // Client B sends voice offer to Alice
+      console.log('🔄 [Client B] Sending voice-offer to Alice...');
+      socketB.emit('voice-offer', {
+        to: 'user_Alice',
+        offer: { type: 'offer', sdp: 'dummy-voice-sdp' }
+      });
+    });
+
+    // Client A receives voice offer
+    socketA.on('voice-offer', (data) => {
+      console.log('✅ [Client A] Received voice-offer from:', data.from);
+      if (data.from === 'user_Bob') {
+        tests.voiceOfferReceivedA = true;
+
+        // Client A answers back
+        console.log('🔄 [Client A] Sending voice-answer to Bob...');
+        socketA.emit('voice-answer', {
+          to: 'user_Bob',
+          answer: { type: 'answer', sdp: 'dummy-voice-answer-sdp' }
         });
       }
     });
 
-    // Client B receives answer from A
-    socketB.on('answer', (data) => {
-      console.log('✅ [Client B] Successfully received WebRTC Answer from:', data.from);
-      if (data.from === userA) {
-        testsPassed.answerReceivedByB = true;
+    // Client B receives voice answer
+    socketB.on('voice-answer', (data) => {
+      console.log('✅ [Client B] Received voice-answer from:', data.from);
+      if (data.from === 'user_Alice') {
+        tests.voiceAnswerReceivedB = true;
 
-        // Client A sends ICE candidate to B
-        console.log('🔄 [Client A] Emitting ICE candidate to Client B...');
-        socketA.emit('ice-candidate', {
-          from: userA,
-          to: userB,
-          candidate: { candidate: 'candidate:dummy-ice-string', sdpMid: '0', sdpMLineIndex: 0 }
-        });
+        // Test 3: Voice Activity Detection (Speaking state)
+        console.log('🔄 [Client A] Transmitting VAD speaking state = true...');
+        socketA.emit('voice-speaking-state', { isSpeaking: true });
       }
     });
 
-    // Client B receives ICE candidate
-    socketB.on('ice-candidate', (data) => {
-      console.log('✅ [Client B] Successfully received ICE candidate from:', data.from);
-      if (data.from === userA) {
-        testsPassed.iceReceivedByB = true;
-
-        // Now test Chat Messaging!
-        console.log('🔄 [Client A] Sending chat message to room...');
-        socketA.emit('chat-message', {
-          message: 'Привіт, це перевірка чату!'
-        });
-      }
-    });
-
-    // Client B receives Chat message
-    socketB.on('chat-message', (data) => {
-      console.log('✅ [Client B] Successfully received Chat Message:', data);
-      if (data.from === userA && data.message === 'Привіт, це перевірка чату!') {
-        testsPassed.chatReceivedByB = true;
-
-        // Now test disconnect / leave
-        console.log('🔄 [Client B] Leaving room...');
-        socketB.emit('leave-room');
-        socketB.disconnect();
-      }
-    });
-
-    // Client A receives user-disconnected
-    socketA.on('user-disconnected', (data) => {
-      console.log('✅ [Client A] Successfully received user-disconnected event:', data);
-      if (data.userId === userB) {
-        testsPassed.userBLeftNotifiedA = true;
+    // Client B receives speaking event
+    socketB.on('user-speaking', (data) => {
+      console.log('✅ [Client B] Received user-speaking event for:', data.userId, 'isSpeaking:', data.isSpeaking);
+      if (data.userId === 'user_Alice' && data.isSpeaking === true) {
+        tests.speakingStateReceivedB = true;
 
         socketA.disconnect();
+        socketB.disconnect();
 
-        // Check if all passed
-        const allPassed = Object.values(testsPassed).every(v => v === true);
+        const allPassed = Object.values(tests).every(v => v === true);
         if (allPassed) {
-          console.log('\n🎉 ALL INTEGRATION AND SIGNALING TESTS PASSED PERFECTLY!\n');
+          console.log('\n🎉 ALL DISCORD CORE & LOW-LATENCY VOICE TESTS PASSED 100%!\n');
           resolve(true);
         } else {
-          reject(new Error('Some tests failed: ' + JSON.stringify(testsPassed, null, 2)));
+          reject(new Error('Tests failed: ' + JSON.stringify(tests, null, 2)));
         }
       }
     });
@@ -162,15 +160,15 @@ async function testSocketAndWebRtcSignaling() {
     setTimeout(() => {
       socketA.disconnect();
       socketB.disconnect();
-      reject(new Error('Timeout during socket test. State: ' + JSON.stringify(testsPassed, null, 2)));
+      reject(new Error('Timeout during Discord test: ' + JSON.stringify(tests, null, 2)));
     }, 8000);
   });
 }
 
-async function runAll() {
+async function run() {
   try {
     await testHttpEndpoint();
-    await testSocketAndWebRtcSignaling();
+    await testDiscordSocketAndVoice();
     process.exit(0);
   } catch (err) {
     console.error('❌ Test failed:', err);
@@ -178,4 +176,4 @@ async function runAll() {
   }
 }
 
-runAll();
+run();

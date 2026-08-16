@@ -2,171 +2,323 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Сучасний та швидкий WebRTC відеочат з підтримкою демонстрації екрана та текстового чату">
-    <title data-i18n="title">Відео-чат</title>
-    <!-- Google Fonts -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e1f22">
+    <meta name="description" content="Ультрашвидкий Discord-клон з низькою затримкою, голосовими кімнатами та демонстрацією екрана">
+    <title>Discord</title>
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="manifest.json">
+
+    <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Header -->
-    <header>
-        <div class="container header-content">
-            <div class="logo-area">
-                <div class="logo-icon">📹</div>
-                <h1 data-i18n="title">Відео-чат</h1>
-            </div>
-            <div class="header-controls">
-                <button id="langToggle" class="lang-toggle" title="Змінити мову" aria-label="Змінити мову">🇺🇦</button>
-            </div>
-        </div>
-    </header>
+    <div class="app-layout">
+        <!-- ==================== COLUMN 1: SERVERS BAR ==================== -->
+        <nav class="servers-nav" aria-label="Список серверів">
+            <!-- Home / Direct Messages -->
+            <button class="server-icon-btn active home-btn" id="homeBtn" title="Особисті повідомлення">
+                <div class="pill-indicator"></div>
+                <div class="icon-wrap">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19.54 5.08A10.14 10.14 0 0 0 14.88 2c-.17.3-.37.7-.5 1.02a9.42 9.42 0 0 0-4.76 0C9.48 2.7 9.28 2.3 9.11 2a10.14 10.14 0 0 0-4.66 3.08A10.74 10.74 0 0 0 2 17.68a10.2 10.2 0 0 0 4.6 2.32c.38-.5.7-1.04 1-1.6-1.57-.6-1.92-1.34-2-1.42.13.1.27.18.4.26 1.83 1.25 4.3 1.96 6 1.96s4.17-.71 6-1.96c.14-.08.27-.16.4-.26-.08.08-.43.82-2 1.42.3.56.62 1.1 1 1.6A10.2 10.2 0 0 0 22 17.68c.28-4.22-.84-8.4-2.46-12.6zM8.5 14c-.83 0-1.5-.75-1.5-1.66s.67-1.67 1.5-1.67 1.5.75 1.5 1.67C10 13.25 9.33 14 8.5 14zm7 0c-.83 0-1.5-.75-1.5-1.66s.67-1.67 1.5-1.67 1.5.75 1.5 1.67 0 .91-.67 1.66z"/>
+                    </svg>
+                </div>
+            </button>
 
-    <!-- Main Content -->
-    <main class="container">
-        <!-- Room Setup -->
-        <div id="roomSetup" class="room-setup">
-            <div class="setup-card">
-                <div class="setup-icon">🚀</div>
-                <h2 data-i18n="welcomeTitle">Ласкаво просимо до відеочату</h2>
-                <p data-i18n="welcomeDesc">Введіть ID кімнати або створіть нову</p>
+            <div class="nav-separator"></div>
 
-                <div class="input-group">
-                    <input
-                        type="text"
-                        id="roomIdInput"
-                        data-i18n-placeholder="roomIdPlaceholder"
-                        placeholder="Введіть ID кімнати"
-                        autocomplete="off"
-                        spellcheck="false"
-                    >
-                    <button id="generateRoomBtn" class="btn-secondary" data-i18n="generateRoom">
-                        Генерувати ID
-                    </button>
+            <!-- Dynamic Servers Container -->
+            <div id="serversList" class="servers-list"></div>
+
+            <!-- Add Server Button -->
+            <button class="server-icon-btn action-btn" id="addServerBtn" title="Додати сервер">
+                <div class="pill-indicator"></div>
+                <div class="icon-wrap">
+                    <span class="plus-icon">+</span>
+                </div>
+            </button>
+
+            <!-- Install App / PWA Button -->
+            <button class="server-icon-btn install-btn hidden" id="installAppBtn" title="Встановити додаток на ПК">
+                <div class="pill-indicator"></div>
+                <div class="icon-wrap">
+                    <span>📥</span>
+                </div>
+            </button>
+        </nav>
+
+        <!-- ==================== COLUMN 2: CHANNELS SIDEBAR ==================== -->
+        <aside class="channels-sidebar">
+            <!-- Server Header -->
+            <div class="server-header" id="serverHeader">
+                <h2 id="serverNameTitle" class="server-title">🎮 Головний Сервер</h2>
+                <div class="header-action-btn">▼</div>
+            </div>
+
+            <!-- Channels Tree Scroll Area -->
+            <div class="channels-scroller">
+                <!-- Text Channels Section -->
+                <div class="channel-category">
+                    <div class="category-header">
+                        <span class="category-title">ТЕКСТОВІ КАНАЛИ</span>
+                        <button class="add-channel-btn" id="addTextChannelBtn" title="Створити текстовий канал">+</button>
+                    </div>
+                    <div id="textChannelsList" class="channels-group"></div>
                 </div>
 
-                <button id="joinRoomBtn" class="btn-primary" data-i18n="joinRoom">
-                    Приєднатися до кімнати
-                </button>
-
-                <div class="info-box">
-                    <div class="info-icon">💡</div>
-                    <p data-i18n="shareInfo">
-                        Поділіться ID або прямим посиланням на кімнату з іншою людиною, щоб почати відеодзвінок
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Video Chat Interface -->
-        <div id="videoChatInterface" class="video-chat-interface hidden">
-            <!-- Room Info Header -->
-            <div class="room-info">
-                <div class="room-details">
-                    <span class="room-label" data-i18n="roomId">ID кімнати:</span>
-                    <strong id="currentRoomId" class="room-id-value"></strong>
-                    <span class="participants-badge" id="participantsBadge">
-                        👥 <span id="participantsCount">1</span>
-                    </span>
-                </div>
-                <div class="room-actions">
-                    <button id="copyLinkBtn" class="btn-action btn-copy-link" data-i18n="copyLink" title="Копіювати посилання на кімнату">
-                        🔗 <span class="btn-text" data-i18n="copyLink">Посилання</span>
-                    </button>
-                    <button id="copyRoomIdBtn" class="btn-action btn-copy" data-i18n="copyRoomId" title="Копіювати ID">
-                        📋 <span class="btn-text" data-i18n="copyRoomId">ID</span>
-                    </button>
-                    <button id="leaveRoomBtn" class="btn-action btn-danger" data-i18n="leaveRoom" title="Залишити кімнату">
-                        🚪 <span class="btn-text" data-i18n="leaveRoom">Вийти</span>
-                    </button>
+                <!-- Voice Channels Section -->
+                <div class="channel-category">
+                    <div class="category-header">
+                        <span class="category-title">ГОЛОСОВІ КАНАЛИ</span>
+                        <button class="add-channel-btn" id="addVoiceChannelBtn" title="Створити голосовий канал">+</button>
+                    </div>
+                    <div id="voiceChannelsList" class="channels-group"></div>
                 </div>
             </div>
 
-            <!-- Videos Grid Container -->
-            <div class="videos-container" id="videosGrid">
-                <!-- Local Video -->
-                <div class="video-wrapper local-video-wrapper" id="localVideoWrapper">
-                    <video id="localVideo" autoplay muted playsinline></video>
-                    <div class="video-overlay">
-                        <div class="video-label">
-                            <span class="user-name" data-i18n="you">Ви</span>
-                            <span id="localAudioStatus" class="status-indicator active">🎤</span>
+            <!-- Active Voice Connected Status Banner -->
+            <div id="activeVoiceBanner" class="active-voice-banner hidden">
+                <div class="voice-status-info">
+                    <div class="status-dot-pulse"></div>
+                    <div class="voice-status-texts">
+                        <span class="voice-status-title">Голос підключено</span>
+                        <span id="activeVoiceChannelName" class="voice-status-channel">🔊 Загальний</span>
+                    </div>
+                </div>
+                <div class="voice-status-controls">
+                    <button id="disconnectVoiceBtn" class="btn-icon danger" title="Відключитися від голосу">
+                        📞
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom User Profile Bar -->
+            <div class="user-profile-bar">
+                <div class="user-info-group" id="openProfileSettingsBtn" title="Налаштування користувача">
+                    <div class="user-avatar-wrap">
+                        <div id="currentUserAvatar" class="avatar-badge">👤</div>
+                        <div class="user-status-indicator online"></div>
+                    </div>
+                    <div class="user-name-tags">
+                        <span id="currentUserName" class="user-display-name">Користувач</span>
+                        <span id="currentUserTag" class="user-discriminator">#0001</span>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button id="toggleMicBtn" class="profile-action-btn" title="Вимкнути мікрофон">
+                        <span class="action-icon">🎤</span>
+                    </button>
+                    <button id="toggleDeafenBtn" class="profile-action-btn" title="Заглушити звук">
+                        <span class="action-icon">🎧</span>
+                    </button>
+                    <button id="openSettingsModalBtn" class="profile-action-btn" title="Налаштування">
+                        <span class="action-icon">⚙️</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== COLUMN 3: MAIN CHAT & VOICE AREA ==================== -->
+        <main class="main-content-area">
+            <!-- Channel Header -->
+            <header class="channel-header">
+                <div class="header-left">
+                    <span class="channel-hash" id="channelHeaderIcon">#</span>
+                    <h3 id="currentChannelTitle" class="channel-title">💬-загальний</h3>
+                    <div class="header-divider"></div>
+                    <span id="currentChannelTopic" class="channel-topic">Головний текстовий чат спільноти</span>
+                </div>
+                <div class="header-right">
+                    <button id="toggleVoiceScreenBtn" class="header-icon-btn hidden" title="Показати голосову кімнату">
+                        🎙️
+                    </button>
+                    <button id="toggleMembersListBtn" class="header-icon-btn active" title="Список учасників">
+                        👥
+                    </button>
+                </div>
+            </header>
+
+            <!-- Voice Video & Stream Grid Overlay Area -->
+            <div id="voiceStreamArea" class="voice-stream-area hidden">
+                <div class="voice-grid" id="voiceVideoGrid">
+                    <!-- Local Voice Box -->
+                    <div class="voice-box local-voice-box" id="localVoiceBox">
+                        <div class="voice-avatar-display" id="localVoiceAvatarDisplay">
+                            <div class="voice-large-avatar" id="localLargeAvatar">👤</div>
+                        </div>
+                        <video id="localScreenVideo" autoplay playsinline muted class="hidden"></video>
+                        <div class="voice-box-overlay">
+                            <span class="participant-name" id="localParticipantLabel">Ви</span>
+                            <span class="voice-box-status" id="localVoiceMicIcon">🎤</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Remote Videos Container -->
-                <div id="remoteVideos" class="remote-videos"></div>
-            </div>
-
-            <!-- Toast / Status Message Container -->
-            <div id="toastContainer" class="toast-container"></div>
-
-            <!-- Bottom Floating Controls -->
-            <div class="controls-wrapper">
-                <div class="controls">
-                    <button id="toggleAudioBtn" class="control-btn active" title="Мікрофон" aria-label="Мікрофон">
+                <!-- Voice In-call Floating Controls Bar -->
+                <div class="voice-controls-bar">
+                    <button id="voiceMuteToggleBtn" class="voice-control-btn active" title="Мікрофон">
                         <span class="icon">🎤</span>
-                        <span class="label" data-i18n="microphone">Мікрофон</span>
                     </button>
-
-                    <button id="toggleVideoBtn" class="control-btn active" title="Камера" aria-label="Камера">
-                        <span class="icon">📹</span>
-                        <span class="label" data-i18n="camera">Камера</span>
-                    </button>
-
-                    <button id="shareScreenBtn" class="control-btn" title="Поділитися екраном" aria-label="Екран">
+                    <button id="voiceScreenShareBtn" class="voice-control-btn" title="Поділитися екраном (60 FPS)">
                         <span class="icon">🖥️</span>
-                        <span class="label" data-i18n="shareScreen">Екран</span>
                     </button>
-
-                    <button id="toggleChatBtn" class="control-btn" title="Чат" aria-label="Чат">
-                        <div class="icon-badge-wrapper">
-                            <span class="icon">💬</span>
-                            <span id="chatBadge" class="unread-badge hidden">0</span>
-                        </div>
-                        <span class="label" data-i18n="chat">Чат</span>
+                    <button id="voiceCameraBtn" class="voice-control-btn" title="Камера">
+                        <span class="icon">📹</span>
+                    </button>
+                    <button id="voiceDisconnectMainBtn" class="voice-control-btn disconnect-btn" title="Відключитися">
+                        <span class="icon">📞</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Chat Panel -->
-            <div id="chatPanel" class="chat-panel hidden">
-                <div class="chat-header">
-                    <div class="chat-title-group">
-                        <span class="chat-icon">💬</span>
-                        <h3 data-i18n="chatTitle">Чат кімнати</h3>
-                    </div>
-                    <button id="closeChatBtn" class="close-btn" title="Закрити" aria-label="Закрити чат">✕</button>
+            <!-- Messages Stream -->
+            <div class="messages-container" id="messagesScroller">
+                <!-- Welcome Banner -->
+                <div class="channel-welcome-banner">
+                    <div class="welcome-icon-box">#</div>
+                    <h2 id="welcomeChannelName">Ласкаво просимо до #💬-загальний!</h2>
+                    <p>Це початок історії каналу. Спілкуйтеся, діліться ідеями та грайте разом!</p>
                 </div>
-                <div id="chatMessages" class="chat-messages">
-                    <div class="chat-notice" data-i18n="chatEncryptedNotice">🔒 Повідомлення надсилаються учасникам поточної кімнати</div>
-                </div>
-                <div class="chat-input-container">
+
+                <!-- Message Feed -->
+                <div id="messagesFeed" class="messages-feed"></div>
+            </div>
+
+            <!-- Chat Input Box -->
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <button class="chat-attachment-btn" title="Прикріпити файл або картинку">+</button>
                     <input
                         type="text"
-                        id="chatMessageInput"
-                        data-i18n-placeholder="chatPlaceholder"
-                        placeholder="Введіть повідомлення..."
+                        id="chatInput"
+                        class="chat-input-field"
+                        placeholder="Надіслати повідомлення у #💬-загальний"
                         autocomplete="off"
                     >
-                    <button id="sendMessageBtn" class="btn-send" data-i18n="send" title="Надіслати">
-                        <span class="send-icon">➤</span>
-                    </button>
+                    <div class="chat-input-actions">
+                        <button class="emoji-picker-btn" id="emojiPickerBtn" title="Емодзі">😃</button>
+                        <button class="send-message-btn" id="sendMsgBtn" title="Надіслати">➤</button>
+                    </div>
                 </div>
             </div>
-        </div>
-    </main>
+        </main>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <p data-i18n="footer">WebRTC відеочат з підтримкою української та російської мов • Висока якість зв'язку</p>
+        <!-- ==================== COLUMN 4: MEMBERS LIST ==================== -->
+        <aside class="members-sidebar" id="membersSidebar">
+            <div class="members-section">
+                <h4 class="members-category-title">ОНЛАЙН — <span id="onlineCount">1</span></h4>
+                <div id="onlineMembersList" class="members-list"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Create Server Modal -->
+    <div id="createServerModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Створіть свій сервер</h3>
+                <p>Ваш сервер — це місце, де ви можете збиратися з друзями та спілкуватися.</p>
+            </div>
+            <div class="modal-body">
+                <label for="newServerNameInput">НАЗВА СЕРВЕРА</label>
+                <input type="text" id="newServerNameInput" placeholder="Мій крутий сервер" maxlength="30">
+                
+                <label for="newServerIconInput">ІКОНКА / ЕМОДЗІ</label>
+                <input type="text" id="newServerIconInput" placeholder="🎮" maxlength="4">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-text" id="cancelServerModalBtn">Скасувати</button>
+                <button class="btn-submit" id="submitCreateServerBtn">Створити</button>
+            </div>
         </div>
-    </footer>
+    </div>
+
+    <!-- Create Channel Modal -->
+    <div id="createChannelModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Створити канал</h3>
+            </div>
+            <div class="modal-body">
+                <label>ТИП КАНАЛУ</label>
+                <div class="channel-type-selector">
+                    <label class="radio-card active" id="textTypeCard">
+                        <input type="radio" name="channelType" value="text" checked>
+                        <div class="type-info">
+                            <span class="type-icon">💬</span>
+                            <div>
+                                <strong>Текстовий</strong>
+                                <p>Надсилайте повідомлення, меми, емодзі</p>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="radio-card" id="voiceTypeCard">
+                        <input type="radio" name="channelType" value="voice">
+                        <div class="type-info">
+                            <span class="type-icon">🔊</span>
+                            <div>
+                                <strong>Голосовий</strong>
+                                <p>Спілкуйтеся голосом, відео та стрімами</p>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+
+                <label for="newChannelNameInput">НАЗВА КАНАЛУ</label>
+                <input type="text" id="newChannelNameInput" placeholder="новий-канал" maxlength="30">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-text" id="cancelChannelModalBtn">Скасувати</button>
+                <button class="btn-submit" id="submitCreateChannelBtn">Створити канал</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Settings Modal -->
+    <div id="settingsModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Налаштування профілю</h3>
+            </div>
+            <div class="modal-body">
+                <label for="settingsUsernameInput">ІМ'Я КОРИСТУВАЧА</label>
+                <input type="text" id="settingsUsernameInput" placeholder="Ваш нікнейм" maxlength="25">
+
+                <label>КОЛІР АВАТАРА</label>
+                <div class="color-picker-group">
+                    <button class="color-dot active" data-color="#5865f2" style="background:#5865f2"></button>
+                    <button class="color-dot" data-color="#57f287" style="background:#57f287"></button>
+                    <button class="color-dot" data-color="#fee75c" style="background:#fee75c"></button>
+                    <button class="color-dot" data-color="#eb459e" style="background:#eb459e"></button>
+                    <button class="color-dot" data-color="#ed4245" style="background:#ed4245"></button>
+                    <button class="color-dot" data-color="#3ba55c" style="background:#3ba55c"></button>
+                    <button class="color-dot" data-color="#9b59b6" style="background:#9b59b6"></button>
+                </div>
+
+                <label>ЧУТЛИВІСТЬ МІКРОФОНА (VAD ДЕТЕКЦІЯ)</label>
+                <div class="mic-test-wrap">
+                    <div class="mic-meter-bar">
+                        <div id="micMeterFill" class="mic-meter-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-text" id="cancelSettingsBtn">Закрити</button>
+                <button class="btn-submit" id="saveSettingsBtn">Зберегти</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="discordToastContainer" class="discord-toast-container"></div>
 
     <!-- Scripts -->
     <script src="/socket.io/socket.io.js"></script>

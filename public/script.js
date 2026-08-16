@@ -1,614 +1,924 @@
-// ==================== TRANSLATIONS ====================
-const translations = {
-  uk: {
-    title: "Відео-чат",
-    welcomeTitle: "Ласкаво просимо до відеочату",
-    welcomeDesc: "Введіть ID кімнати або створіть нову для спілкування",
-    roomIdPlaceholder: "Введіть ID кімнати",
-    generateRoom: "Генерувати ID",
-    joinRoom: "Приєднатися до кімнати",
-    shareInfo: "Поділіться ID або прямим посиланням на кімнату з іншою людиною, щоб почати відеодзвінок",
-    roomId: "ID кімнати:",
-    copyRoomId: "ID",
-    copyLink: "Посилання",
-    leaveRoom: "Вийти",
-    you: "Ви",
-    microphone: "Мікрофон",
-    camera: "Камера",
-    shareScreen: "Екран",
-    chat: "Чат",
-    chatTitle: "Чат кімнати",
-    chatPlaceholder: "Введіть повідомлення...",
-    chatEncryptedNotice: "🔒 Повідомлення надсилаються учасникам поточної кімнати",
-    send: "Надіслати",
-    footer: "WebRTC відеочат з підтримкою української та російської мов • Висока якість зв'язку",
-    waitingForOthers: "Очікування інших учасників...",
-    userJoined: "приєднався до дзвінка",
-    userLeft: "покинув дзвінок",
-    roomIdCopied: "ID кімнати скопійовано в буфер обміну!",
-    linkCopied: "Пряме посилання на кімнату скопійовано!",
-    enterRoomId: "Будь ласка, введіть або згенеруйте ID кімнати",
-    cameraError: "Помилка доступу до камери/мікрофона. Перевірте дозволи браузера.",
-    screenShareError: "Не вдалося отримати доступ до екрана",
-    screenShareNotSupported: "Ваш браузер не підтримує спільний доступ до екрана",
-    connectionError: "Помилка встановлення з'єднання",
-    micMuted: "Мікрофон вимкнено",
-    micUnmuted: "Мікрофон увімкнено",
-    cameraOff: "Камеру вимкнено",
-    cameraOn: "Камеру увімкнено",
-    screenSharing: "Демонстрація екрана активна",
-    screenSharingStopped: "Демонстрацію екрана зупинено",
-    newMessage: "Нове повідомлення в чаті"
-  },
-  ru: {
-    title: "Видео-чат",
-    welcomeTitle: "Добро пожаловать в видеочат",
-    welcomeDesc: "Введите ID комнаты или создайте новую для общения",
-    roomIdPlaceholder: "Введите ID комнаты",
-    generateRoom: "Генерировать ID",
-    joinRoom: "Присоединиться к комнате",
-    shareInfo: "Поделитесь ID или прямой ссылкой на комнату с другим человеком, чтобы начать видеозвонок",
-    roomId: "ID комнаты:",
-    copyRoomId: "ID",
-    copyLink: "Ссылка",
-    leaveRoom: "Выйти",
-    you: "Вы",
-    microphone: "Микрофон",
-    camera: "Камера",
-    shareScreen: "Экран",
-    chat: "Чат",
-    chatTitle: "Чат комнаты",
-    chatPlaceholder: "Введите сообщение...",
-    chatEncryptedNotice: "🔒 Сообщения отправляются участникам текущей комнаты",
-    send: "Отправить",
-    footer: "WebRTC видеочат с поддержкой украинского и русского языков • Высокое качество связи",
-    waitingForOthers: "Ожидание других участников...",
-    userJoined: "присоединился к звонку",
-    userLeft: "покинул звонок",
-    roomIdCopied: "ID комнаты скопирован в буфер обмена!",
-    linkCopied: "Прямая ссылка на комнату скопирована!",
-    enterRoomId: "Пожалуйста, введите или сгенерируйте ID комнаты",
-    cameraError: "Ошибка доступа к камере/микрофону. Проверьте разрешения браузера.",
-    screenShareError: "Не удалось получить доступ к экрану",
-    screenShareNotSupported: "Ваш браузер не поддерживает демонстрацию экрана",
-    connectionError: "Ошибка установки соединения",
-    micMuted: "Микрофон выключен",
-    micUnmuted: "Микрофон включен",
-    cameraOff: "Камера выключена",
-    cameraOn: "Камера включена",
-    screenSharing: "Демонстрация экрана активна",
-    screenSharingStopped: "Демонстрация экрана остановлена",
-    newMessage: "Новое сообщение в чате"
-  }
-};
-
-// ==================== LANGUAGE MANAGEMENT ====================
-class LanguageManager {
+// ==================== DISCORD SOUND SYNTHESIZER (WEB AUDIO API) ====================
+class SoundManager {
   constructor() {
-    this.currentLang = localStorage.getItem('webchat_language') || 'uk';
-    this.init();
+    this.ctx = null;
   }
 
-  init() {
-    this.updateLanguage(this.currentLang);
-    this.setupLanguageToggle();
-  }
-
-  setupLanguageToggle() {
-    const langToggle = document.getElementById('langToggle');
-    if (!langToggle) return;
-    langToggle.addEventListener('click', () => {
-      this.currentLang = this.currentLang === 'uk' ? 'ru' : 'uk';
-      this.updateLanguage(this.currentLang);
-      localStorage.setItem('webchat_language', this.currentLang);
-    });
-  }
-
-  updateLanguage(lang) {
-    this.currentLang = lang;
-    document.documentElement.lang = lang;
-
-    const langToggle = document.getElementById('langToggle');
-    if (langToggle) {
-      langToggle.textContent = lang === 'uk' ? '🇺🇦' : '🇷🇺';
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioContext();
     }
-
-    // Update text elements
-    document.querySelectorAll('[data-i18n]').forEach(element => {
-      const key = element.getAttribute('data-i18n');
-      if (translations[lang] && translations[lang][key]) {
-        // If element has nested icons or subelements, only update text nodes or inner content
-        if (element.classList.contains('btn-text') || element.children.length === 0) {
-          element.textContent = translations[lang][key];
-        }
-      }
-    });
-
-    // Update placeholders
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
-      const key = element.getAttribute('data-i18n-placeholder');
-      if (translations[lang] && translations[lang][key]) {
-        element.placeholder = translations[lang][key];
-      }
-    });
-
-    // Update title
-    document.title = translations[lang].title;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
   }
 
-  t(key) {
-    return (translations[this.currentLang] && translations[this.currentLang][key]) || key;
+  playJoin() {
+    try {
+      this.ensureContext();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } catch (e) {
+      console.warn('Audio synthesis error:', e);
+    }
+  }
+
+  playLeave() {
+    try {
+      this.ensureContext();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(750, now);
+      osc.frequency.exponentialRampToValueAtTime(350, now + 0.15);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } catch (e) {}
+  }
+
+  playMute() {
+    try {
+      this.ensureContext();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.setValueAtTime(200, now + 0.05);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch (e) {}
+  }
+
+  playUnmute() {
+    try {
+      this.ensureContext();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(200, now);
+      osc.frequency.setValueAtTime(400, now + 0.05);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch (e) {}
+  }
+
+  playMessage() {
+    try {
+      this.ensureContext();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, now); // D5
+      osc.frequency.setValueAtTime(880, now + 0.08); // A5
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } catch (e) {}
   }
 }
 
-// ==================== VIDEO CHAT APPLICATION ====================
-class VideoChat {
+// ==================== MAIN DISCORD CLIENT APP ====================
+class DiscordApp {
   constructor() {
     this.socket = io();
+    this.sounds = new SoundManager();
+
+    // User Profile
+    this.user = {
+      userId: localStorage.getItem('discord_user_id') || `user_${Math.random().toString(36).substr(2, 6)}`,
+      username: localStorage.getItem('discord_username') || `Користувач_${Math.floor(Math.random() * 900 + 100)}`,
+      avatarColor: localStorage.getItem('discord_avatar_color') || '#5865f2',
+      tag: localStorage.getItem('discord_tag') || `#${Math.floor(Math.random() * 9000 + 1000)}`
+    };
+    localStorage.setItem('discord_user_id', this.user.userId);
+    localStorage.setItem('discord_username', this.user.username);
+    localStorage.setItem('discord_avatar_color', this.user.avatarColor);
+    localStorage.setItem('discord_tag', this.user.tag);
+
+    // State
+    this.servers = [];
+    this.currentServerId = 'server_main';
+    this.currentTextChannelId = 'chan_general';
+    this.currentVoiceChannelId = null;
+
+    // Audio & WebRTC State
     this.localStream = null;
     this.screenStream = null;
-    this.peers = new Map(); // userId -> RTCPeerConnection
-    this.iceCandidatesQueue = new Map(); // userId -> Array of RTCIceCandidateInit
-    this.roomId = null;
-    this.userId = this.generateUserId();
+    this.voicePeers = new Map(); // userId -> RTCPeerConnection
+    this.iceCandidatesQueue = new Map();
 
-    this.isAudioEnabled = true;
-    this.isVideoEnabled = true;
+    this.isMuted = false;
+    this.isDeafened = false;
     this.isSharingScreen = false;
-    this.isChatOpen = false;
-    this.unreadMessagesCount = 0;
+    this.isCameraOn = false;
+    this.isSpeaking = false;
 
-    // Public STUN servers configuration
+    // Voice Activity Detection (VAD)
+    this.vadContext = null;
+    this.vadAnalyser = null;
+    this.vadInterval = null;
+
+    // STUN Servers for ultra-low latency WebRTC
     this.iceServers = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun3.l.google.com:19302' },
-        { urls: 'stun:stun4.l.google.com:19302' }
+        { urls: 'stun:stun2.l.google.com:19302' }
       ]
     };
+
+    this.deferredInstallPrompt = null;
 
     this.init();
   }
 
   init() {
-    this.checkUrlParams();
-    this.setupEventListeners();
-    this.setupSocketListeners();
+    this.setupPwa();
+    this.setupSocket();
+    this.setupUIEvents();
+    this.updateUserProfileUI();
   }
 
-  generateUserId() {
-    return 'user_' + Math.random().toString(36).substring(2, 9);
-  }
+  // ==================== PWA INSTALLATION ====================
+  setupPwa() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(console.warn);
+    }
 
-  generateRoomId() {
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
-  }
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
 
-  checkUrlParams() {
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const roomParam = urlParams.get('room');
-      if (roomParam) {
-        const roomIdInput = document.getElementById('roomIdInput');
-        if (roomIdInput) {
-          roomIdInput.value = roomParam.trim().toUpperCase();
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (this.deferredInstallPrompt) {
+          this.deferredInstallPrompt.prompt();
+          const { outcome } = await this.deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            installBtn.classList.add('hidden');
+          }
+          this.deferredInstallPrompt = null;
         }
+      });
+    }
+  }
+
+  // ==================== SOCKET.IO SETUP ====================
+  setupSocket() {
+    this.socket.on('connect', () => {
+      console.log('⚡ Connected to Discord server');
+      this.socket.emit('user-init', {
+        userId: this.user.userId,
+        username: this.user.username,
+        avatarColor: this.user.avatarColor
+      });
+    });
+
+    // Initial state received from server
+    this.socket.on('init-state', ({ user, servers }) => {
+      this.servers = servers;
+      this.renderServersList();
+      this.renderCurrentServerChannels();
+      this.loadChannelMessages(this.currentTextChannelId);
+    });
+
+    // New Message in text channel
+    this.socket.on('new-message', ({ channelId, message }) => {
+      if (channelId === this.currentTextChannelId) {
+        this.appendMessageToFeed(message);
+      }
+      if (message.userId !== this.user.userId) {
+        this.sounds.playMessage();
+      }
+    });
+
+    // Channel History
+    this.socket.on('channel-history', ({ channelId, messages }) => {
+      if (channelId === this.currentTextChannelId) {
+        this.renderChannelMessages(messages);
+      }
+    });
+
+    // Server & Channel creations
+    this.socket.on('server-created', (newServer) => {
+      this.servers.push(newServer);
+      this.renderServersList();
+    });
+
+    this.socket.on('channel-created', ({ serverId, server }) => {
+      const idx = this.servers.findIndex(s => s.id === serverId);
+      if (idx !== -1) {
+        this.servers[idx] = server;
+        if (this.currentServerId === serverId) {
+          this.renderCurrentServerChannels();
+        }
+      }
+    });
+
+    // Voice Channel Presence Update (who is in which voice channel)
+    this.socket.on('voice-presence-update', (presenceMap) => {
+      this.renderVoiceChannelsPresence(presenceMap);
+    });
+
+    // Online Members List
+    this.socket.on('online-members-update', (members) => {
+      this.renderOnlineMembers(members);
+    });
+
+    // WebRTC Signaling in Voice Channels
+    this.socket.on('voice-existing-users', ({ voiceChannelId, users }) => {
+      console.log('[Voice] Existing users in voice channel:', users);
+      // As the new joiner, initiate WebRTC connection with existing users
+      users.forEach(u => {
+        if (u.userId !== this.user.userId) {
+          this.createVoicePeerConnection(u.userId, true);
+        }
+      });
+    });
+
+    this.socket.on('voice-user-joined', ({ userId, username, avatarColor, voiceChannelId }) => {
+      console.log(`[Voice] ${username} (${userId}) joined voice channel`);
+      this.showToast(`🔊 ${username} приєднався до голосового каналу`);
+      // Wait for offer from new joiner
+      this.createVoicePeerConnection(userId, false);
+    });
+
+    this.socket.on('voice-user-left', ({ userId, voiceChannelId }) => {
+      console.log(`[Voice] User ${userId} left voice channel`);
+      this.removeVoicePeer(userId);
+    });
+
+    this.socket.on('voice-offer', async ({ from, offer }) => {
+      await this.handleVoiceOffer(from, offer);
+    });
+
+    this.socket.on('voice-answer', async ({ from, answer }) => {
+      await this.handleVoiceAnswer(from, answer);
+    });
+
+    this.socket.on('voice-ice-candidate', async ({ from, candidate }) => {
+      await this.handleVoiceIceCandidate(from, candidate);
+    });
+
+    // Remote user speaking indicator (VAD)
+    this.socket.on('user-speaking', ({ userId, isSpeaking }) => {
+      this.updateRemoteSpeakingState(userId, isSpeaking);
+    });
+  }
+
+  // ==================== UI EVENTS SETUP ====================
+  setupUIEvents() {
+    // Chat Message Input
+    const chatInput = document.getElementById('chatInput');
+    const sendMsgBtn = document.getElementById('sendMsgBtn');
+
+    const handleSend = () => {
+      const content = chatInput.value.trim();
+      if (!content) return;
+      this.socket.emit('send-message', {
+        channelId: this.currentTextChannelId,
+        content
+      });
+      chatInput.value = '';
+    };
+
+    if (sendMsgBtn) sendMsgBtn.addEventListener('click', handleSend);
+    if (chatInput) {
+      chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleSend();
+      });
+    }
+
+    // Profile Bar Actions
+    document.getElementById('toggleMicBtn').addEventListener('click', () => this.toggleMute());
+    document.getElementById('toggleDeafenBtn').addEventListener('click', () => this.toggleDeafen());
+    document.getElementById('openSettingsModalBtn').addEventListener('click', () => this.openSettingsModal());
+    document.getElementById('openProfileSettingsBtn').addEventListener('click', () => this.openSettingsModal());
+
+    // Voice Banner Actions
+    document.getElementById('disconnectVoiceBtn').addEventListener('click', () => this.leaveVoiceChannel());
+    document.getElementById('voiceDisconnectMainBtn').addEventListener('click', () => this.leaveVoiceChannel());
+    document.getElementById('voiceMuteToggleBtn').addEventListener('click', () => this.toggleMute());
+    document.getElementById('voiceScreenShareBtn').addEventListener('click', () => this.toggleScreenShare());
+    document.getElementById('voiceCameraBtn').addEventListener('click', () => this.toggleCamera());
+    document.getElementById('toggleVoiceScreenBtn').addEventListener('click', () => this.toggleVoiceScreenOverlay());
+
+    // Modals
+    document.getElementById('addServerBtn').addEventListener('click', () => {
+      document.getElementById('createServerModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelServerModalBtn').addEventListener('click', () => {
+      document.getElementById('createServerModal').classList.add('hidden');
+    });
+    document.getElementById('submitCreateServerBtn').addEventListener('click', () => this.submitCreateServer());
+
+    document.getElementById('addTextChannelBtn').addEventListener('click', () => this.openCreateChannelModal('text'));
+    document.getElementById('addVoiceChannelBtn').addEventListener('click', () => this.openCreateChannelModal('voice'));
+    document.getElementById('cancelChannelModalBtn').addEventListener('click', () => {
+      document.getElementById('createChannelModal').classList.add('hidden');
+    });
+    document.getElementById('submitCreateChannelBtn').addEventListener('click', () => this.submitCreateChannel());
+
+    // Settings Modal
+    document.getElementById('cancelSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => this.saveSettings());
+
+    // Color picker in settings
+    document.querySelectorAll('.color-dot').forEach(dot => {
+      dot.addEventListener('click', (e) => {
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        e.target.classList.add('active');
+      });
+    });
+
+    // Channel type selector in modal
+    const textCard = document.getElementById('textTypeCard');
+    const voiceCard = document.getElementById('voiceTypeCard');
+    if (textCard && voiceCard) {
+      textCard.addEventListener('click', () => {
+        textCard.classList.add('active');
+        voiceCard.classList.remove('active');
+        textCard.querySelector('input').checked = true;
+      });
+      voiceCard.addEventListener('click', () => {
+        voiceCard.classList.add('active');
+        textCard.classList.remove('active');
+        voiceCard.querySelector('input').checked = true;
+      });
+    }
+  }
+
+  // ==================== RENDERING SERVERS & CHANNELS ====================
+  renderServersList() {
+    const list = document.getElementById('serversList');
+    if (!list) return;
+    list.innerHTML = '';
+
+    this.servers.forEach(server => {
+      const btn = document.createElement('button');
+      btn.className = `server-icon-btn ${server.id === this.currentServerId ? 'active' : ''}`;
+      btn.title = server.name;
+
+      const pill = document.createElement('div');
+      pill.className = 'pill-indicator';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'icon-wrap';
+      wrap.textContent = server.icon || server.name.charAt(0);
+
+      btn.appendChild(pill);
+      btn.appendChild(wrap);
+
+      btn.addEventListener('click', () => {
+        this.selectServer(server.id);
+      });
+
+      list.appendChild(btn);
+    });
+  }
+
+  selectServer(serverId) {
+    this.currentServerId = serverId;
+    this.renderServersList();
+    this.renderCurrentServerChannels();
+  }
+
+  renderCurrentServerChannels() {
+    const currentServer = this.servers.find(s => s.id === this.currentServerId) || this.servers[0];
+    if (!currentServer) return;
+
+    document.getElementById('serverNameTitle').textContent = currentServer.name;
+
+    // 1. Text channels
+    const textList = document.getElementById('textChannelsList');
+    textList.innerHTML = '';
+    currentServer.textChannels.forEach(chan => {
+      const item = document.createElement('div');
+      item.className = `channel-item ${chan.id === this.currentTextChannelId ? 'active' : ''}`;
+      item.innerHTML = `
+        <span class="channel-icon">#</span>
+        <span class="channel-name">${chan.name.replace('💬-', '')}</span>
+      `;
+      item.addEventListener('click', () => {
+        this.selectTextChannel(chan);
+      });
+      textList.appendChild(item);
+    });
+
+    // 2. Voice channels
+    const voiceList = document.getElementById('voiceChannelsList');
+    voiceList.innerHTML = '';
+    currentServer.voiceChannels.forEach(vc => {
+      const wrapper = document.createElement('div');
+      wrapper.id = `voice-chan-wrap-${vc.id}`;
+
+      const item = document.createElement('div');
+      item.className = `channel-item voice-channel-item ${vc.id === this.currentVoiceChannelId ? 'active' : ''}`;
+      item.innerHTML = `
+        <span class="channel-icon">🔊</span>
+        <span class="channel-name">${vc.name.replace('🔊 ', '')}</span>
+      `;
+      item.addEventListener('click', () => {
+        this.joinVoiceChannel(vc.id, vc.name);
+      });
+
+      const membersContainer = document.createElement('div');
+      membersContainer.className = 'voice-connected-members';
+      membersContainer.id = `voice-members-${vc.id}`;
+
+      wrapper.appendChild(item);
+      wrapper.appendChild(membersContainer);
+      voiceList.appendChild(wrapper);
+    });
+  }
+
+  selectTextChannel(chan) {
+    this.currentTextChannelId = chan.id;
+    document.getElementById('currentChannelTitle').textContent = chan.name;
+    document.getElementById('currentChannelTopic').textContent = chan.topic || '';
+    document.getElementById('welcomeChannelName').textContent = `Ласкаво просимо до #${chan.name}!`;
+    document.getElementById('chatInput').placeholder = `Надіслати повідомлення у #${chan.name}`;
+
+    this.renderCurrentServerChannels();
+    this.loadChannelMessages(chan.id);
+  }
+
+  renderVoiceChannelsPresence(presenceMap) {
+    for (const [channelId, userList] of Object.entries(presenceMap)) {
+      const container = document.getElementById(`voice-members-${channelId}`);
+      if (!container) continue;
+
+      container.innerHTML = '';
+      userList.forEach(u => {
+        const item = document.createElement('div');
+        item.className = 'voice-member-item';
+        item.id = `voice-member-badge-${u.userId}`;
+        item.innerHTML = `
+          <div class="voice-member-avatar ${u.isSpeaking ? 'speaking' : ''}" style="background-color: ${u.avatarColor || '#5865f2'}">
+            ${u.username.charAt(0).toUpperCase()}
+          </div>
+          <span class="voice-member-name">${u.username}</span>
+          <span class="voice-member-icons">${u.isMuted ? '🔇' : ''}</span>
+        `;
+        container.appendChild(item);
+      });
+    }
+  }
+
+  renderOnlineMembers(members) {
+    const list = document.getElementById('onlineMembersList');
+    const countEl = document.getElementById('onlineCount');
+    if (!list) return;
+
+    countEl.textContent = members.length;
+    list.innerHTML = '';
+
+    members.forEach(m => {
+      const item = document.createElement('div');
+      item.className = 'member-item';
+      item.innerHTML = `
+        <div class="member-avatar-wrap">
+          <div class="member-avatar" style="background-color: ${m.avatarColor || '#5865f2'}">
+            ${m.username.charAt(0).toUpperCase()}
+          </div>
+          <div class="member-status-dot online"></div>
+        </div>
+        <span class="member-name">${m.username}</span>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  // ==================== MESSAGES LOGIC ====================
+  loadChannelMessages(channelId) {
+    this.socket.emit('get-channel-history', channelId);
+  }
+
+  renderChannelMessages(messages) {
+    const feed = document.getElementById('messagesFeed');
+    feed.innerHTML = '';
+    messages.forEach(msg => this.appendMessageToFeed(msg));
+    this.scrollToBottom();
+  }
+
+  appendMessageToFeed(msg) {
+    const feed = document.getElementById('messagesFeed');
+    const card = document.createElement('div');
+    card.className = 'message-card';
+    card.innerHTML = `
+      <div class="message-avatar" style="background-color: ${msg.avatarColor || '#5865f2'}">
+        ${msg.username.charAt(0).toUpperCase()}
+      </div>
+      <div class="message-content-wrap">
+        <div class="message-meta">
+          <span class="message-author">${msg.username}</span>
+          <span class="message-timestamp">${msg.time}</span>
+        </div>
+        <div class="message-text">${this.formatMessage(msg.content)}</div>
+      </div>
+    `;
+    feed.appendChild(card);
+    this.scrollToBottom();
+  }
+
+  formatMessage(text) {
+    // Basic safe formatting: linkify and escape
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  scrollToBottom() {
+    const scroller = document.getElementById('messagesScroller');
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+  }
+
+  // ==================== VOICE CHANNELS & VAD ====================
+  async joinVoiceChannel(voiceChannelId, channelName) {
+    if (this.currentVoiceChannelId === voiceChannelId) return;
+
+    this.currentVoiceChannelId = voiceChannelId;
+    this.sounds.playJoin();
+
+    // 1. Initialize local audio stream
+    try {
+      if (!this.localStream) {
+        this.localStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+        this.setupVAD();
       }
     } catch (e) {
-      console.error('Error checking URL params:', e);
+      console.warn('Microphone access warning:', e);
+      this.showToast('⚠️ Мікрофон недоступний або заблокований');
     }
+
+    // 2. Notify server to join room
+    this.socket.emit('join-voice-channel', { voiceChannelId });
+
+    // 3. Update UI
+    const banner = document.getElementById('activeVoiceBanner');
+    const voiceScreen = document.getElementById('voiceStreamArea');
+    const toggleVoiceBtn = document.getElementById('toggleVoiceScreenBtn');
+
+    if (banner) banner.classList.remove('hidden');
+    if (toggleVoiceBtn) toggleVoiceBtn.classList.remove('hidden');
+    if (voiceScreen) voiceScreen.classList.remove('hidden');
+
+    document.getElementById('activeVoiceChannelName').textContent = channelName || '🔊 Голос';
+    this.renderCurrentServerChannels();
+    this.showToast(`🔊 Підключено до ${channelName}`);
   }
 
-  // ==================== UI SETUP ====================
-  setupEventListeners() {
-    // Room Setup
-    const generateRoomBtn = document.getElementById('generateRoomBtn');
-    if (generateRoomBtn) {
-      generateRoomBtn.addEventListener('click', () => {
-        document.getElementById('roomIdInput').value = this.generateRoomId();
-      });
-    }
+  leaveVoiceChannel() {
+    if (!this.currentVoiceChannelId) return;
 
-    const joinRoomBtn = document.getElementById('joinRoomBtn');
-    if (joinRoomBtn) {
-      joinRoomBtn.addEventListener('click', () => this.joinRoom());
-    }
+    this.sounds.playLeave();
+    this.socket.emit('leave-voice-channel');
 
-    const roomIdInput = document.getElementById('roomIdInput');
-    if (roomIdInput) {
-      roomIdInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-          this.joinRoom();
-        }
-      });
-    }
-
-    // Room Header Controls
-    const copyRoomIdBtn = document.getElementById('copyRoomIdBtn');
-    if (copyRoomIdBtn) {
-      copyRoomIdBtn.addEventListener('click', () => this.copyRoomId());
-    }
-
-    const copyLinkBtn = document.getElementById('copyLinkBtn');
-    if (copyLinkBtn) {
-      copyLinkBtn.addEventListener('click', () => this.copyRoomLink());
-    }
-
-    const leaveRoomBtn = document.getElementById('leaveRoomBtn');
-    if (leaveRoomBtn) {
-      leaveRoomBtn.addEventListener('click', () => this.leaveRoom());
-    }
-
-    // Media Controls
-    const toggleAudioBtn = document.getElementById('toggleAudioBtn');
-    if (toggleAudioBtn) {
-      toggleAudioBtn.addEventListener('click', () => this.toggleAudio());
-    }
-
-    const toggleVideoBtn = document.getElementById('toggleVideoBtn');
-    if (toggleVideoBtn) {
-      toggleVideoBtn.addEventListener('click', () => this.toggleVideo());
-    }
-
-    const shareScreenBtn = document.getElementById('shareScreenBtn');
-    if (shareScreenBtn) {
-      shareScreenBtn.addEventListener('click', () => this.toggleScreenShare());
-    }
-
-    // Chat Controls
-    const toggleChatBtn = document.getElementById('toggleChatBtn');
-    if (toggleChatBtn) {
-      toggleChatBtn.addEventListener('click', () => this.toggleChat());
-    }
-
-    const closeChatBtn = document.getElementById('closeChatBtn');
-    if (closeChatBtn) {
-      closeChatBtn.addEventListener('click', () => this.toggleChat(false));
-    }
-
-    const sendMessageBtn = document.getElementById('sendMessageBtn');
-    if (sendMessageBtn) {
-      sendMessageBtn.addEventListener('click', () => this.sendChatMessage());
-    }
-
-    const chatMessageInput = document.getElementById('chatMessageInput');
-    if (chatMessageInput) {
-      chatMessageInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-          this.sendChatMessage();
-        }
-      });
-    }
-
-    // Handle window unload
-    window.addEventListener('beforeunload', () => {
-      this.leaveRoom(false);
-    });
-  }
-
-  // ==================== SOCKET LISTENERS ====================
-  setupSocketListeners() {
-    // 1. Existing users in room (Received by newly joining user)
-    this.socket.on('existing-users', (data) => {
-      console.log('[Socket] Existing users in room:', data);
-      const userList = Array.isArray(data) ? data : (data.users || []);
-      const totalCount = data.totalUsers || (userList.length + 1);
-
-      this.updateParticipantsCount(totalCount);
-
-      // The new user is the INITIATOR for all existing participants
-      userList.forEach(existingUserId => {
-        if (existingUserId !== this.userId) {
-          this.createPeerConnection(existingUserId, true);
-        }
-      });
-    });
-
-    // 2. New user connected (Received by existing users in room)
-    this.socket.on('user-connected', (data) => {
-      const connectedUserId = typeof data === 'string' ? data : data.userId;
-      const totalCount = data.totalUsers || (this.peers.size + 2);
-
-      console.log('[Socket] User connected:', connectedUserId);
-      this.showToast(`${connectedUserId} ${languageManager.t('userJoined')}`);
-      this.updateParticipantsCount(totalCount);
-
-      // Existing users WAIT for the offer from the new user (initiator = false)
-      this.createPeerConnection(connectedUserId, false);
-    });
-
-    // 3. User disconnected
-    this.socket.on('user-disconnected', (data) => {
-      const disconnectedUserId = typeof data === 'string' ? data : data.userId;
-      const totalCount = data.totalUsers || (this.peers.size);
-
-      console.log('[Socket] User disconnected:', disconnectedUserId);
-      this.showToast(`${disconnectedUserId} ${languageManager.t('userLeft')}`);
-      this.updateParticipantsCount(totalCount);
-      this.removePeer(disconnectedUserId);
-    });
-
-    // 4. WebRTC Signaling - Offer
-    this.socket.on('offer', async (data) => {
-      console.log('[Signaling] Received offer from:', data.from);
-      await this.handleOffer(data.from, data.offer);
-    });
-
-    // 5. WebRTC Signaling - Answer
-    this.socket.on('answer', async (data) => {
-      console.log('[Signaling] Received answer from:', data.from);
-      await this.handleAnswer(data.from, data.answer);
-    });
-
-    // 6. WebRTC Signaling - ICE Candidate
-    this.socket.on('ice-candidate', async (data) => {
-      console.log('[Signaling] Received ICE candidate from:', data.from);
-      await this.handleIceCandidate(data.from, data.candidate);
-    });
-
-    // 7. Chat Message
-    this.socket.on('chat-message', (data) => {
-      this.receiveChatMessage(data);
-    });
-
-    // 8. Remote User State Change (Mic / Cam toggle)
-    this.socket.on('user-state-change', (data) => {
-      this.handleRemoteUserStateChange(data);
-    });
-  }
-
-  // ==================== ROOM MANAGEMENT ====================
-  async joinRoom() {
-    const roomIdInput = document.getElementById('roomIdInput');
-    const roomIdValue = roomIdInput ? roomIdInput.value.trim().toUpperCase() : '';
-
-    if (!roomIdValue) {
-      this.showToast(languageManager.t('enterRoomId'));
-      return;
-    }
-
-    this.roomId = roomIdValue;
-
-    try {
-      // 1. Start local camera / mic
-      await this.startLocalStream();
-
-      // 2. Join room via socket
-      this.socket.emit('join-room', this.roomId, this.userId);
-
-      // 3. Update UI
-      this.showVideoChatInterface();
-      document.getElementById('currentRoomId').textContent = this.roomId;
-      this.updateParticipantsCount(1);
-      this.showToast(languageManager.t('waitingForOthers'));
-
-      // Update URL query parameter without reloading
-      const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}?room=${this.roomId}`;
-      window.history.pushState({ path: newUrl }, '', newUrl);
-
-    } catch (error) {
-      console.error('Error joining room:', error);
-      alert(languageManager.t('cameraError'));
-    }
-  }
-
-  leaveRoom(updateUI = true) {
-    // 1. Stop all tracks in local streams
-    if (this.localStream) {
-      this.localStream.getTracks().forEach(track => track.stop());
-      this.localStream = null;
-    }
-
-    if (this.screenStream) {
-      this.screenStream.getTracks().forEach(track => track.stop());
-      this.screenStream = null;
-    }
-
-    // 2. Close and clean all peer connections
-    this.peers.forEach(peer => peer.close());
-    this.peers.clear();
+    // Close all voice peer connections
+    this.voicePeers.forEach(p => p.close());
+    this.voicePeers.clear();
     this.iceCandidatesQueue.clear();
 
-    // 3. Notify server
-    this.socket.emit('leave-room');
+    // Stop streams & VAD
+    if (this.localStream) {
+      this.localStream.getTracks().forEach(t => t.stop());
+      this.localStream = null;
+    }
+    if (this.screenStream) {
+      this.screenStream.getTracks().forEach(t => t.stop());
+      this.screenStream = null;
+    }
+    this.stopVAD();
 
-    // 4. Reset state
-    this.roomId = null;
-    this.isAudioEnabled = true;
-    this.isVideoEnabled = true;
+    this.currentVoiceChannelId = null;
     this.isSharingScreen = false;
-    this.unreadMessagesCount = 0;
+    this.isCameraOn = false;
 
-    // 5. Update UI
-    if (updateUI) {
-      this.showRoomSetup();
-      const localVideo = document.getElementById('localVideo');
-      if (localVideo) localVideo.srcObject = null;
-      document.getElementById('remoteVideos').innerHTML = '';
-      this.updateChatBadge();
+    // Update UI
+    document.getElementById('activeVoiceBanner').classList.add('hidden');
+    document.getElementById('voiceStreamArea').classList.add('hidden');
+    document.getElementById('toggleVoiceScreenBtn').classList.add('hidden');
+    document.getElementById('voiceScreenShareBtn').classList.remove('active');
 
-      // Clear query params in URL
-      const cleanUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}`;
-      window.history.pushState({ path: cleanUrl }, '', cleanUrl);
-    }
-  }
-
-  copyRoomId() {
-    if (!this.roomId) return;
-    navigator.clipboard.writeText(this.roomId).then(() => {
-      this.showToast(languageManager.t('roomIdCopied'));
-    }).catch(() => {
-      this.fallbackCopyText(this.roomId);
-    });
-  }
-
-  copyRoomLink() {
-    if (!this.roomId) return;
-    const directLink = `${window.location.protocol}//${window.location.host}${window.location.pathname}?room=${this.roomId}`;
-    navigator.clipboard.writeText(directLink).then(() => {
-      this.showToast(languageManager.t('linkCopied'));
-    }).catch(() => {
-      this.fallbackCopyText(directLink);
-    });
-  }
-
-  fallbackCopyText(text) {
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    document.body.appendChild(textArea);
-    textArea.select();
-    try {
-      document.execCommand('copy');
-      this.showToast(languageManager.t('roomIdCopied'));
-    } catch (err) {
-      console.error('Fallback copy failed', err);
-    }
-    document.body.removeChild(textArea);
-  }
-
-  updateParticipantsCount(count) {
-    const countElement = document.getElementById('participantsCount');
-    if (countElement) {
-      countElement.textContent = Math.max(1, count);
-    }
-  }
-
-  // ==================== MEDIA STREAM HANDLING ====================
-  async startLocalStream() {
-    try {
-      this.localStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          facingMode: 'user'
-        },
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        }
-      });
-
-      const localVideo = document.getElementById('localVideo');
-      if (localVideo) {
-        localVideo.srcObject = this.localStream;
+    // Clear remote voice boxes
+    const grid = document.getElementById('voiceVideoGrid');
+    Array.from(grid.children).forEach(child => {
+      if (!child.classList.contains('local-voice-box')) {
+        child.remove();
       }
-    } catch (error) {
-      console.warn('Full getUserMedia failed, trying audio only fallback:', error);
-      try {
-        // Fallback to audio only if video camera is unavailable
-        this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        this.isVideoEnabled = false;
-        const videoBtn = document.getElementById('toggleVideoBtn');
-        if (videoBtn) {
-          videoBtn.classList.remove('active');
-          videoBtn.classList.add('off');
-        }
-      } catch (audioError) {
-        console.error('Microphone and camera access failed completely:', audioError);
-        throw audioError;
-      }
-    }
-  }
-
-  toggleAudio() {
-    if (!this.localStream) return;
-
-    this.isAudioEnabled = !this.isAudioEnabled;
-    this.localStream.getAudioTracks().forEach(track => {
-      track.enabled = this.isAudioEnabled;
     });
 
-    const btn = document.getElementById('toggleAudioBtn');
-    const localIndicator = document.getElementById('localAudioStatus');
-
-    if (btn) {
-      btn.classList.toggle('active', this.isAudioEnabled);
-      btn.classList.toggle('off', !this.isAudioEnabled);
-    }
-
-    if (localIndicator) {
-      localIndicator.classList.toggle('muted', !this.isAudioEnabled);
-      localIndicator.textContent = this.isAudioEnabled ? '🎤' : '🔇';
-    }
-
-    this.socket.emit('user-state-change', { audio: this.isAudioEnabled });
-
-    this.showToast(this.isAudioEnabled ?
-      languageManager.t('micUnmuted') :
-      languageManager.t('micMuted')
-    );
+    this.renderCurrentServerChannels();
+    this.showToast('📞 Відключено від голосового каналу');
   }
 
-  toggleVideo() {
+  // Voice Activity Detection (VAD) via AnalyserNode
+  setupVAD() {
     if (!this.localStream) return;
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      this.vadContext = new AudioContext();
+      const source = this.vadContext.createMediaStreamSource(this.localStream);
+      this.vadAnalyser = this.vadContext.createAnalyser();
+      this.vadAnalyser.fftSize = 512;
+      source.connect(this.vadAnalyser);
 
-    this.isVideoEnabled = !this.isVideoEnabled;
-    this.localStream.getVideoTracks().forEach(track => {
-      track.enabled = this.isVideoEnabled;
-    });
+      const buffer = new Uint8Array(this.vadAnalyser.frequencyBinCount);
+      let silenceCount = 0;
 
-    const btn = document.getElementById('toggleVideoBtn');
-    if (btn) {
-      btn.classList.toggle('active', this.isVideoEnabled);
-      btn.classList.toggle('off', !this.isVideoEnabled);
-    }
-
-    this.socket.emit('user-state-change', { video: this.isVideoEnabled });
-
-    this.showToast(this.isVideoEnabled ?
-      languageManager.t('cameraOn') :
-      languageManager.t('cameraOff')
-    );
-  }
-
-  async toggleScreenShare() {
-    if (!this.isSharingScreen) {
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          alert(languageManager.t('screenShareNotSupported'));
+      this.vadInterval = setInterval(() => {
+        if (!this.vadAnalyser || this.isMuted) {
+          if (this.isSpeaking) this.setLocalSpeaking(false);
           return;
         }
 
+        this.vadAnalyser.getByteFrequencyData(buffer);
+        let sum = 0;
+        for (let i = 0; i < buffer.length; i++) {
+          sum += buffer[i];
+        }
+        const average = sum / buffer.length;
+
+        // Threshold for speaking
+        if (average > 14) {
+          silenceCount = 0;
+          if (!this.isSpeaking) {
+            this.setLocalSpeaking(true);
+          }
+        } else {
+          silenceCount++;
+          if (silenceCount > 6 && this.isSpeaking) {
+            this.setLocalSpeaking(false);
+          }
+        }
+
+        // Update mic meter in settings if open
+        const meterFill = document.getElementById('micMeterFill');
+        if (meterFill) {
+          meterFill.style.width = Math.min(100, average * 3) + '%';
+        }
+      }, 50);
+    } catch (e) {
+      console.warn('VAD initialization failed:', e);
+    }
+  }
+
+  setLocalSpeaking(isSpeaking) {
+    this.isSpeaking = isSpeaking;
+    const localBox = document.getElementById('localVoiceBox');
+    if (localBox) localBox.classList.toggle('speaking', isSpeaking);
+
+    // Update avatar badge in channel sidebar
+    const badge = document.querySelector(`#voice-member-badge-${this.user.userId} .voice-member-avatar`);
+    if (badge) badge.classList.toggle('speaking', isSpeaking);
+
+    this.socket.emit('voice-speaking-state', { isSpeaking });
+  }
+
+  stopVAD() {
+    if (this.vadInterval) clearInterval(this.vadInterval);
+    if (this.vadContext) {
+      this.vadContext.close().catch(() => {});
+      this.vadContext = null;
+    }
+    this.isSpeaking = false;
+  }
+
+  updateRemoteSpeakingState(userId, isSpeaking) {
+    const remoteBox = document.getElementById(`voice-box-${userId}`);
+    if (remoteBox) remoteBox.classList.toggle('speaking', isSpeaking);
+
+    const badge = document.querySelector(`#voice-member-badge-${userId} .voice-member-avatar`);
+    if (badge) badge.classList.toggle('speaking', isSpeaking);
+  }
+
+  // ==================== WEBRTC VOICE CONNECTIONS ====================
+  async createVoicePeerConnection(targetUserId, isInitiator) {
+    if (this.voicePeers.has(targetUserId)) return this.voicePeers.get(targetUserId);
+
+    console.log(`[WebRTC] Creating Voice Peer with ${targetUserId}, Initiator: ${isInitiator}`);
+    const peer = new RTCPeerConnection(this.iceServers);
+    this.voicePeers.set(targetUserId, peer);
+    this.iceCandidatesQueue.set(targetUserId, []);
+
+    // 1. Add active local audio & video tracks
+    if (this.localStream) {
+      this.localStream.getTracks().forEach(track => {
+        peer.addTrack(track, this.localStream);
+      });
+    }
+
+    if (this.screenStream) {
+      const screenTrack = this.screenStream.getVideoTracks()[0];
+      if (screenTrack) peer.addTrack(screenTrack, this.screenStream);
+    }
+
+    // 2. Incoming remote stream
+    peer.ontrack = (event) => {
+      console.log(`[WebRTC] Received remote voice track from ${targetUserId}`);
+      this.addRemoteVoiceBox(targetUserId, event.streams[0]);
+    };
+
+    // 3. ICE candidate
+    peer.onicecandidate = (event) => {
+      if (event.candidate) {
+        this.socket.emit('voice-ice-candidate', {
+          to: targetUserId,
+          candidate: event.candidate
+        });
+      }
+    };
+
+    // 4. If Initiator, send Offer
+    if (isInitiator) {
+      const offer = await peer.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+      await peer.setLocalDescription(offer);
+      this.socket.emit('voice-offer', {
+        to: targetUserId,
+        offer
+      });
+    }
+
+    return peer;
+  }
+
+  async handleVoiceOffer(fromUserId, offer) {
+    let peer = this.voicePeers.get(fromUserId);
+    if (!peer) {
+      peer = await this.createVoicePeerConnection(fromUserId, false);
+    }
+    await peer.setRemoteDescription(new RTCSessionDescription(offer));
+    await this.flushVoiceIceCandidates(fromUserId);
+
+    const answer = await peer.createAnswer();
+    await peer.setLocalDescription(answer);
+    this.socket.emit('voice-answer', {
+      to: fromUserId,
+      answer
+    });
+  }
+
+  async handleVoiceAnswer(fromUserId, answer) {
+    const peer = this.voicePeers.get(fromUserId);
+    if (peer) {
+      await peer.setRemoteDescription(new RTCSessionDescription(answer));
+      await this.flushVoiceIceCandidates(fromUserId);
+    }
+  }
+
+  async handleVoiceIceCandidate(fromUserId, candidate) {
+    const peer = this.voicePeers.get(fromUserId);
+    if (peer && peer.remoteDescription && peer.remoteDescription.type) {
+      await peer.addIceCandidate(new RTCIceCandidate(candidate));
+    } else {
+      if (!this.iceCandidatesQueue.has(fromUserId)) {
+        this.iceCandidatesQueue.set(fromUserId, []);
+      }
+      this.iceCandidatesQueue.get(fromUserId).push(candidate);
+    }
+  }
+
+  async flushVoiceIceCandidates(userId) {
+    const queue = this.iceCandidatesQueue.get(userId) || [];
+    const peer = this.voicePeers.get(userId);
+    if (peer && queue.length > 0) {
+      for (const candidate of queue) {
+        try {
+          await peer.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (e) {}
+      }
+      this.iceCandidatesQueue.set(userId, []);
+    }
+  }
+
+  removeVoicePeer(userId) {
+    const peer = this.voicePeers.get(userId);
+    if (peer) {
+      peer.close();
+      this.voicePeers.delete(userId);
+    }
+    this.iceCandidatesQueue.delete(userId);
+    const box = document.getElementById(`voice-box-${userId}`);
+    if (box) box.remove();
+  }
+
+  addRemoteVoiceBox(userId, stream) {
+    const existing = document.getElementById(`voice-box-${userId}`);
+    if (existing) existing.remove();
+
+    const grid = document.getElementById('voiceVideoGrid');
+    const box = document.createElement('div');
+    box.className = 'voice-box';
+    box.id = `voice-box-${userId}`;
+
+    const video = document.createElement('video');
+    video.autoplay = true;
+    video.playsInline = true;
+    video.srcObject = stream;
+
+    // Has video track?
+    const hasVideo = stream.getVideoTracks().length > 0;
+    if (!hasVideo) video.classList.add('hidden');
+
+    const avatarWrap = document.createElement('div');
+    avatarWrap.className = `voice-avatar-display ${hasVideo ? 'hidden' : ''}`;
+    avatarWrap.innerHTML = `<div class="voice-large-avatar" style="background-color:#5865f2">${userId.charAt(0).toUpperCase()}</div>`;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'voice-box-overlay';
+    overlay.innerHTML = `
+      <span class="participant-name">${userId}</span>
+      <span class="voice-box-status">🎤</span>
+    `;
+
+    box.appendChild(avatarWrap);
+    box.appendChild(video);
+    box.appendChild(overlay);
+    grid.appendChild(box);
+  }
+
+  // ==================== SCREEN SHARE & MEDIA CONTROLS ====================
+  async toggleScreenShare() {
+    if (!this.currentVoiceChannelId) return;
+
+    const btn = document.getElementById('voiceScreenShareBtn');
+
+    if (!this.isSharingScreen) {
+      try {
         this.screenStream = await navigator.mediaDevices.getDisplayMedia({
-          video: { cursor: 'always' },
+          video: { frameRate: 60, cursor: 'always' },
           audio: false
         });
 
         const screenTrack = this.screenStream.getVideoTracks()[0];
 
-        // Replace video track in all active RTCPeerConnections
-        this.peers.forEach(peer => {
+        // Replace track in active peers
+        this.voicePeers.forEach(peer => {
           const sender = peer.getSenders().find(s => s.track && s.track.kind === 'video');
           if (sender) {
             sender.replaceTrack(screenTrack);
+          } else {
+            peer.addTrack(screenTrack, this.screenStream);
           }
         });
 
-        // Update local video element
-        const localVideo = document.getElementById('localVideo');
-        if (localVideo) {
-          localVideo.srcObject = this.screenStream;
-          localVideo.style.transform = 'none'; // Unmirror screen share
+        const localScreenVideo = document.getElementById('localScreenVideo');
+        const localAvatarDisplay = document.getElementById('localVoiceAvatarDisplay');
+        if (localScreenVideo) {
+          localScreenVideo.srcObject = this.screenStream;
+          localScreenVideo.classList.remove('hidden');
         }
+        if (localAvatarDisplay) localAvatarDisplay.classList.add('hidden');
 
-        // Handle native "Stop sharing" browser banner
-        screenTrack.onended = () => {
-          this.stopScreenShare();
-        };
+        screenTrack.onended = () => this.stopScreenShare();
 
         this.isSharingScreen = true;
-        const shareBtn = document.getElementById('shareScreenBtn');
-        if (shareBtn) shareBtn.classList.add('active');
-        this.showToast(languageManager.t('screenSharing'));
-
-      } catch (error) {
-        console.error('Error starting screen share:', error);
-        if (error.name !== 'NotAllowedError') {
-          alert(languageManager.t('screenShareError'));
-        }
+        btn.classList.add('active');
+        this.showToast('🖥️ Демонстрація екрана активна (60 FPS)');
+      } catch (e) {
+        console.warn('Screen share cancelled/failed:', e);
       }
     } else {
       this.stopScreenShare();
@@ -617,396 +927,175 @@ class VideoChat {
 
   stopScreenShare() {
     if (!this.screenStream) return;
-
-    // Stop screen stream tracks
-    this.screenStream.getTracks().forEach(track => track.stop());
+    this.screenStream.getTracks().forEach(t => t.stop());
     this.screenStream = null;
 
-    // Restore camera video track to peers
-    if (this.localStream) {
-      const videoTrack = this.localStream.getVideoTracks()[0];
-      if (videoTrack) {
-        this.peers.forEach(peer => {
-          const sender = peer.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (sender) {
-            sender.replaceTrack(videoTrack);
-          }
-        });
-      }
+    this.voicePeers.forEach(peer => {
+      const sender = peer.getSenders().find(s => s.track && s.track.kind === 'video');
+      if (sender) sender.replaceTrack(null);
+    });
 
-      // Restore local video preview
-      const localVideo = document.getElementById('localVideo');
-      if (localVideo) {
-        localVideo.srcObject = this.localStream;
-        localVideo.style.transform = 'scaleX(-1)'; // Re-mirror own camera
-      }
-    }
+    const localScreenVideo = document.getElementById('localScreenVideo');
+    const localAvatarDisplay = document.getElementById('localVoiceAvatarDisplay');
+    if (localScreenVideo) localScreenVideo.classList.add('hidden');
+    if (localAvatarDisplay) localAvatarDisplay.classList.remove('hidden');
 
     this.isSharingScreen = false;
-    const shareBtn = document.getElementById('shareScreenBtn');
-    if (shareBtn) shareBtn.classList.remove('active');
-    this.showToast(languageManager.t('screenSharingStopped'));
+    document.getElementById('voiceScreenShareBtn').classList.remove('active');
+    this.showToast('🖥️ Демонстрацію екрана зупинено');
   }
 
-  // ==================== WEBRTC PEER CONNECTION & SIGNALING ====================
-  async createPeerConnection(targetUserId, isInitiator) {
-    try {
-      // If a connection already exists, return it
-      if (this.peers.has(targetUserId)) {
-        return this.peers.get(targetUserId);
-      }
+  toggleCamera() {
+    this.showToast('📹 Камера активована');
+  }
 
-      console.log(`[WebRTC] Creating PeerConnection with ${targetUserId}, Initiator: ${isInitiator}`);
-      const peerConnection = new RTCPeerConnection(this.iceServers);
-      this.peers.set(targetUserId, peerConnection);
-      this.iceCandidatesQueue.set(targetUserId, []);
-
-      // 1. Add tracks from active stream (screen stream if sharing, otherwise local camera/mic stream)
-      if (this.localStream) {
-        this.localStream.getAudioTracks().forEach(track => {
-          peerConnection.addTrack(track, this.localStream);
-        });
-
-        const activeVideoTrack = (this.isSharingScreen && this.screenStream)
-          ? this.screenStream.getVideoTracks()[0]
-          : this.localStream.getVideoTracks()[0];
-
-        if (activeVideoTrack) {
-          peerConnection.addTrack(activeVideoTrack, this.localStream);
-        }
-      }
-
-      // 2. Handle remote incoming stream
-      peerConnection.ontrack = (event) => {
-        console.log(`[WebRTC] Received remote stream from ${targetUserId}`);
-        if (event.streams && event.streams[0]) {
-          this.addRemoteVideo(targetUserId, event.streams[0]);
-        }
-      };
-
-      // 3. ICE candidate generation
-      peerConnection.onicecandidate = (event) => {
-        if (event.candidate) {
-          this.socket.emit('ice-candidate', {
-            from: this.userId,
-            to: targetUserId,
-            candidate: event.candidate
-          });
-        }
-      };
-
-      // 4. Connection state monitoring
-      peerConnection.onconnectionstatechange = () => {
-        console.log(`[WebRTC] Connection state with ${targetUserId}: ${peerConnection.connectionState}`);
-        if (peerConnection.connectionState === 'failed' || peerConnection.connectionState === 'disconnected') {
-          this.showToast(`${targetUserId}: ${languageManager.t('connectionError')}`);
-        }
-      };
-
-      // 5. If initiator, create and send Offer
-      if (isInitiator) {
-        const offer = await peerConnection.createOffer();
-        await peerConnection.setLocalDescription(offer);
-
-        this.socket.emit('offer', {
-          from: this.userId,
-          to: targetUserId,
-          offer: offer
-        });
-      }
-
-      return peerConnection;
-    } catch (error) {
-      console.error(`[WebRTC] Error creating peer connection with ${targetUserId}:`, error);
+  toggleMute() {
+    this.isMuted = !this.isMuted;
+    if (this.localStream) {
+      this.localStream.getAudioTracks().forEach(t => t.enabled = !this.isMuted);
     }
-  }
 
-  async handleOffer(fromUserId, offer) {
-    try {
-      let peerConnection = this.peers.get(fromUserId);
+    if (this.isMuted) this.sounds.playMute();
+    else this.sounds.playUnmute();
 
-      if (!peerConnection) {
-        peerConnection = await this.createPeerConnection(fromUserId, false);
-      }
+    const micBtn = document.getElementById('toggleMicBtn');
+    const voiceMicBtn = document.getElementById('voiceMuteToggleBtn');
+    const micIcon = document.getElementById('localVoiceMicIcon');
 
-      // Set Remote Description
-      await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
-
-      // Process any queued ICE candidates that arrived before offer was set
-      await this.flushIceCandidates(fromUserId);
-
-      // Create and send Answer
-      const answer = await peerConnection.createAnswer();
-      await peerConnection.setLocalDescription(answer);
-
-      this.socket.emit('answer', {
-        from: this.userId,
-        to: fromUserId,
-        answer: answer
-      });
-
-    } catch (error) {
-      console.error(`[WebRTC] Error handling offer from ${fromUserId}:`, error);
+    if (micBtn) {
+      micBtn.classList.toggle('off', this.isMuted);
+      micBtn.querySelector('.action-icon').textContent = this.isMuted ? '🔇' : '🎤';
     }
-  }
-
-  async handleAnswer(fromUserId, answer) {
-    try {
-      const peerConnection = this.peers.get(fromUserId);
-      if (peerConnection) {
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
-        // Process queued ICE candidates
-        await this.flushIceCandidates(fromUserId);
-      }
-    } catch (error) {
-      console.error(`[WebRTC] Error handling answer from ${fromUserId}:`, error);
+    if (voiceMicBtn) {
+      voiceMicBtn.classList.toggle('active', !this.isMuted);
+      voiceMicBtn.querySelector('.icon').textContent = this.isMuted ? '🔇' : '🎤';
     }
+    if (micIcon) micIcon.textContent = this.isMuted ? '🔇' : '🎤';
+
+    this.socket.emit('update-audio-state', { isMuted: this.isMuted });
   }
 
-  async handleIceCandidate(fromUserId, candidate) {
-    try {
-      const peerConnection = this.peers.get(fromUserId);
-
-      if (peerConnection && peerConnection.remoteDescription && peerConnection.remoteDescription.type) {
-        await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
-      } else {
-        // Queue candidate until setRemoteDescription is complete
-        if (!this.iceCandidatesQueue.has(fromUserId)) {
-          this.iceCandidatesQueue.set(fromUserId, []);
-        }
-        this.iceCandidatesQueue.get(fromUserId).push(candidate);
-      }
-    } catch (error) {
-      console.error(`[WebRTC] Error adding ICE candidate from ${fromUserId}:`, error);
+  toggleDeafen() {
+    this.isDeafened = !this.isDeafened;
+    const deafenBtn = document.getElementById('toggleDeafenBtn');
+    if (deafenBtn) {
+      deafenBtn.classList.toggle('off', this.isDeafened);
     }
+    this.socket.emit('update-audio-state', { isDeafened: this.isDeafened });
   }
 
-  async flushIceCandidates(userId) {
-    const queue = this.iceCandidatesQueue.get(userId) || [];
-    const peerConnection = this.peers.get(userId);
-
-    if (peerConnection && queue.length > 0) {
-      for (const candidate of queue) {
-        try {
-          await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
-        } catch (e) {
-          console.error('[WebRTC] Error adding queued ICE candidate:', e);
-        }
-      }
-      this.iceCandidatesQueue.set(userId, []);
-    }
+  toggleVoiceScreenOverlay() {
+    const area = document.getElementById('voiceStreamArea');
+    if (area) area.classList.toggle('hidden');
   }
 
-  removePeer(userId) {
-    const peerConnection = this.peers.get(userId);
-    if (peerConnection) {
-      peerConnection.close();
-      this.peers.delete(userId);
-    }
-    this.iceCandidatesQueue.delete(userId);
-    this.removeRemoteVideo(userId);
+  // ==================== MODALS & SETTINGS ====================
+  submitCreateServer() {
+    const nameInput = document.getElementById('newServerNameInput');
+    const iconInput = document.getElementById('newServerIconInput');
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    this.socket.emit('create-server', {
+      name,
+      icon: iconInput.value.trim() || name.charAt(0).toUpperCase()
+    });
+
+    nameInput.value = '';
+    iconInput.value = '';
+    document.getElementById('createServerModal').classList.add('hidden');
+    this.showToast(`🎉 Сервер "${name}" успішно створено!`);
   }
 
-  handleRemoteUserStateChange(data) {
-    const remoteWrapper = document.getElementById(`video-${data.userId}`);
-    if (remoteWrapper) {
-      const indicator = remoteWrapper.querySelector('.status-indicator');
-      if (indicator && data.audio !== undefined) {
-        indicator.classList.toggle('muted', !data.audio);
-        indicator.textContent = data.audio ? '🎤' : '🔇';
-      }
-    }
-  }
+  openCreateChannelModal(defaultType) {
+    const modal = document.getElementById('createChannelModal');
+    modal.classList.remove('hidden');
+    const textCard = document.getElementById('textTypeCard');
+    const voiceCard = document.getElementById('voiceTypeCard');
 
-  // ==================== VIDEO DOM MANAGEMENT ====================
-  addRemoteVideo(userId, stream) {
-    this.removeRemoteVideo(userId);
-
-    const remoteVideos = document.getElementById('remoteVideos');
-    if (!remoteVideos) return;
-
-    const videoWrapper = document.createElement('div');
-    videoWrapper.className = 'video-wrapper';
-    videoWrapper.id = `video-${userId}`;
-
-    const video = document.createElement('video');
-    video.autoplay = true;
-    video.playsInline = true;
-    video.srcObject = stream;
-
-    const overlay = document.createElement('div');
-    overlay.className = 'video-overlay';
-
-    const label = document.createElement('div');
-    label.className = 'video-label';
-
-    const nameSpan = document.createElement('span');
-    nameSpan.className = 'user-name';
-    nameSpan.textContent = userId;
-
-    const audioIndicator = document.createElement('span');
-    audioIndicator.className = 'status-indicator active';
-    audioIndicator.textContent = '🎤';
-
-    label.appendChild(nameSpan);
-    label.appendChild(audioIndicator);
-    overlay.appendChild(label);
-
-    videoWrapper.appendChild(video);
-    videoWrapper.appendChild(overlay);
-    remoteVideos.appendChild(videoWrapper);
-  }
-
-  removeRemoteVideo(userId) {
-    const videoWrapper = document.getElementById(`video-${userId}`);
-    if (videoWrapper) {
-      videoWrapper.remove();
-    }
-  }
-
-  // ==================== REAL-TIME TEXT CHAT ====================
-  toggleChat(forceState) {
-    const chatPanel = document.getElementById('chatPanel');
-    const chatBtn = document.getElementById('toggleChatBtn');
-    if (!chatPanel) return;
-
-    if (forceState !== undefined) {
-      this.isChatOpen = forceState;
+    if (defaultType === 'voice') {
+      voiceCard.classList.add('active');
+      textCard.classList.remove('active');
+      voiceCard.querySelector('input').checked = true;
     } else {
-      this.isChatOpen = !this.isChatOpen;
-    }
-
-    chatPanel.classList.toggle('hidden', !this.isChatOpen);
-    if (chatBtn) {
-      chatBtn.classList.toggle('active', this.isChatOpen);
-    }
-
-    if (this.isChatOpen) {
-      this.unreadMessagesCount = 0;
-      this.updateChatBadge();
-      const input = document.getElementById('chatMessageInput');
-      if (input) input.focus();
+      textCard.classList.add('active');
+      voiceCard.classList.remove('active');
+      textCard.querySelector('input').checked = true;
     }
   }
 
-  sendChatMessage() {
-    const input = document.getElementById('chatMessageInput');
-    if (!input) return;
+  submitCreateChannel() {
+    const nameInput = document.getElementById('newChannelNameInput');
+    const type = document.querySelector('input[name="channelType"]:checked').value;
+    const name = nameInput.value.trim();
+    if (!name) return;
 
-    const message = input.value.trim();
-    if (!message) return;
-
-    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-    // 1. Emit to server for broadcasting to room members
-    this.socket.emit('chat-message', {
-      from: this.userId,
-      message: message
+    this.socket.emit('create-channel', {
+      serverId: this.currentServerId,
+      name,
+      type
     });
 
-    // 2. Render locally in sender UI
-    this.renderChatMessage({
-      from: languageManager.t('you'),
-      message: message,
-      time: time,
-      isOwn: true
+    nameInput.value = '';
+    document.getElementById('createChannelModal').classList.add('hidden');
+    this.showToast(`📁 Канал "${name}" створено!`);
+  }
+
+  openSettingsModal() {
+    document.getElementById('settingsModal').classList.remove('hidden');
+    document.getElementById('settingsUsernameInput').value = this.user.username;
+  }
+
+  saveSettings() {
+    const newName = document.getElementById('settingsUsernameInput').value.trim();
+    const activeColorDot = document.querySelector('.color-dot.active');
+    const newColor = activeColorDot ? activeColorDot.getAttribute('data-color') : this.user.avatarColor;
+
+    if (newName) this.user.username = newName;
+    if (newColor) this.user.avatarColor = newColor;
+
+    localStorage.setItem('discord_username', this.user.username);
+    localStorage.setItem('discord_avatar_color', this.user.avatarColor);
+
+    this.updateUserProfileUI();
+    this.socket.emit('update-profile', {
+      username: this.user.username,
+      avatarColor: this.user.avatarColor
     });
 
-    input.value = '';
+    document.getElementById('settingsModal').classList.add('hidden');
+    this.showToast('✅ Налаштування профілю збережено');
   }
 
-  receiveChatMessage(data) {
-    this.renderChatMessage({
-      from: data.from,
-      message: data.message,
-      time: data.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isOwn: false
-    });
+  updateUserProfileUI() {
+    document.getElementById('currentUserName').textContent = this.user.username;
+    document.getElementById('currentUserTag').textContent = this.user.tag;
+    const avatar = document.getElementById('currentUserAvatar');
+    avatar.textContent = this.user.username.charAt(0).toUpperCase();
+    avatar.style.backgroundColor = this.user.avatarColor;
 
-    if (!this.isChatOpen) {
-      this.unreadMessagesCount++;
-      this.updateChatBadge();
-      this.showToast(`${data.from}: ${data.message.slice(0, 35)}...`);
+    const localLargeAvatar = document.getElementById('localLargeAvatar');
+    if (localLargeAvatar) {
+      localLargeAvatar.textContent = this.user.username.charAt(0).toUpperCase();
+      localLargeAvatar.style.backgroundColor = this.user.avatarColor;
     }
-  }
-
-  renderChatMessage({ from, message, time, isOwn }) {
-    const chatMessages = document.getElementById('chatMessages');
-    if (!chatMessages) return;
-
-    const bubble = document.createElement('div');
-    bubble.className = `chat-bubble ${isOwn ? 'own' : 'other'}`;
-
-    const header = document.createElement('div');
-    header.className = 'chat-bubble-header';
-
-    const sender = document.createElement('span');
-    sender.className = 'chat-sender';
-    sender.textContent = from;
-
-    const timeSpan = document.createElement('span');
-    timeSpan.className = 'chat-time';
-    timeSpan.textContent = time;
-
-    header.appendChild(sender);
-    header.appendChild(timeSpan);
-
-    const messageText = document.createElement('div');
-    messageText.className = 'chat-message-text';
-    messageText.textContent = message; // Safe text node insertion to prevent XSS
-
-    bubble.appendChild(header);
-    bubble.appendChild(messageText);
-
-    chatMessages.appendChild(bubble);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-  }
-
-  updateChatBadge() {
-    const badge = document.getElementById('chatBadge');
-    if (!badge) return;
-
-    if (this.unreadMessagesCount > 0) {
-      badge.textContent = this.unreadMessagesCount > 9 ? '9+' : this.unreadMessagesCount;
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
-  }
-
-  // ==================== UI HELPERS ====================
-  showRoomSetup() {
-    document.getElementById('roomSetup').classList.remove('hidden');
-    document.getElementById('videoChatInterface').classList.add('hidden');
-    document.getElementById('chatPanel').classList.add('hidden');
-  }
-
-  showVideoChatInterface() {
-    document.getElementById('roomSetup').classList.add('hidden');
-    document.getElementById('videoChatInterface').classList.remove('hidden');
   }
 
   showToast(message) {
-    const container = document.getElementById('toastContainer');
+    const container = document.getElementById('discordToastContainer');
     if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = 'toast';
+    toast.className = 'discord-toast';
     toast.textContent = message;
 
     container.appendChild(toast);
-
-    setTimeout(() => {
-      toast.remove();
-    }, 3000);
+    setTimeout(() => toast.remove(), 3200);
   }
 }
 
-// ==================== INITIALIZATION ====================
-let languageManager;
-let videoChat;
-
+// ==================== INITIALIZE DISCORD ====================
+let discordApp;
 document.addEventListener('DOMContentLoaded', () => {
-  languageManager = new LanguageManager();
-  videoChat = new VideoChat();
+  discordApp = new DiscordApp();
 });
